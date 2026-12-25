@@ -91,7 +91,7 @@ import {runs} from './scenes.mjs'
 const histories=runs.map(([i,p])=>[0,1].map(m=>simulate(data,i,p,m)))
 const W=960,B=756,ctx=document.getElementById('screenFilm').getContext('2d'),ink='#0a2439',mint='#006e84',red='#bf2548',green='#03776c'
 R.setSize(1920,B);C.aspect=W/B;C.updateProjectionMatrix()
-const [paper,stamp]=await Promise.all(['body.png','dtm103.png'].map(async name=>{let im=new Image;im.src=name;await im.decode();return im}))
+const [paper,stamp]=await Promise.all(['body.png','galaxy.png'].map(async name=>{let im=new Image;im.src=name;await im.decode();return im}))
 const pageArt=document.createElement('canvas')
 pageArt.width=1920;pageArt.height=1080
 const paintArt=pageArt.getContext('2d')

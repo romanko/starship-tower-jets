@@ -14,6 +14,11 @@ Switch between video and live 3D at the same point in the 45-second presentation
 
 *One selected simulation. Eight active jets deliver a modeled peak horizontal force of 50 kN. The estimated local pressure peak is 7.5 kPa. Both depend on unverified assumptions.*
 
+## Related mission
+
+[**Just Send One · Explore the Mars mission →**](https://romanko.github.io/just-send-one/)
+Could an orbital refueling test send a scout ahead of the Mars fleet? [Source and flight data](https://github.com/romanko/just-send-one)
+
 ## What makes the difference?
 
 In 160 paired approaches, each pair uses the same initial conditions, disturbances and onboard controller. A contact means the modeled hull touches the side of a catch arm before support transfer. The largest uncertainty is how much of each jet’s normal momentum reaches the hull.
