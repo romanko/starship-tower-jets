@@ -4,7 +4,11 @@
 
 This independent study models a second control channel on the tower. Onboard controls continue to steer the ship. The tower can add a short lateral push without installing new thrusters on the vehicle.
 
-**[45-second video · English](https://github.com/romanko/starship-tower-jets/releases/download/v2.0/Starship-v2.0-EN.mp4)** · [Відео українською](https://github.com/romanko/starship-tower-jets/releases/download/v2.0/Starship-v2.0-UA.mp4) · [Engineering note · 3 pages](study/Starship-Tower-Jets-EN.pdf) · [Reproduce the results](study/README.md)
+**[**Launch the interactive demo · EN / UA**](https://romanko.github.io/starship-tower-jets/)
+
+Switch between video and live 3D at the same point in the 45-second presentation. Select a scenario to compare the same approach with tower jets off and on. The 3D view requires WebGL.
+
+[45-second video · English](https://github.com/romanko/starship-tower-jets/releases/download/v2.0/Starship-v2.0-EN.mp4)** · [Відео українською](https://github.com/romanko/starship-tower-jets/releases/download/v2.0/Starship-v2.0-UA.mp4) · [Engineering note · 3 pages](study/Starship-Tower-Jets-EN.pdf) · [Reproduce the results](study/README.md)
 
 [![Modeled late gust at 22 m/s. With tower jets off the hull contacts the arm. With jets on the minimum clearance is 7.7 cm.](assets/late-gust.jpg)](https://github.com/romanko/starship-tower-jets/releases/tag/v2.0)
 

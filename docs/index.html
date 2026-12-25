@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starship × Tower Jets · MAS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#102e43;background:#f7f4ec url(body.png);font:16px system-ui,sans-serif}
+main{width:min(94%,1320px,calc((100dvh - 205px)*1.7778));margin:3vh auto}
+header,nav,footer,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,footer{justify-content:space-between}
+h1{font-size:clamp(22px,3vw,36px);letter-spacing:-.04em;margin:0}b,a{color:#006e79}
+button,a{font:600 14px system-ui;cursor:pointer}button{border:1px solid #1232;border-radius:8px;padding:9px 13px;background:#fff9;color:inherit}button:hover{border-color:#006e79}
+button[aria-pressed=true]{background:#006975;color:white}a{padding:7px 0;text-underline-offset:4px}
+nav{gap:5px}footer nav{gap:18px}section{margin:14px 0;border-radius:12px;overflow:hidden;box-shadow:0 6px 26px #102e4324;background:#102e43}
+video,canvas{display:block;width:100%;aspect-ratio:16/9}#panel{color:white;padding:8px 12px;font-variant-numeric:tabular-nums}#panel button{color:#102e43;background:white}input{flex:1;min-width:60px;accent-color:#52dac6}
+[hidden]{display:none!important}small{font-size:14px}#chapters{margin-bottom:10px}#chapters button{font-size:13px}
+@media(max-width:950px),(max-height:550px){main{width:96%}header{gap:12px}button{padding:8px}footer nav{gap:12px}}
+#model:fullscreen{display:grid;grid-template-rows:1fr auto;background:#102e43}#model:fullscreen canvas{align-self:center;justify-self:center;width:min(100vw,calc((100dvh - 65px)*1.77778))}
+</style>
+<main><header><h1>Starship <b>×</b> Tower Jets</h1>
+<nav><button id="videoMode" aria-pressed="true">Video</button><button id="modelMode" aria-pressed="false">3D</button></nav>
+<nav><button id="en" aria-pressed="true">EN</button><button id="uk" aria-pressed="false">UA</button></nav></header>
+<section><video id="movie" autoplay muted controls playsinline src="media/Starship-v2.0-EN.mp4"></video>
+<div id="model" hidden><canvas id="screenFilm" width="1920" height="1080"></canvas>
+<div class="row" id="panel"><button id="play">▶</button><input type="range" id="seek" min="0" max="45" step=".01"><output id="time"></output><button id="full">⛶</button></div></div></section>
+<div class="row" id="chapters"></div>
+<footer><small id="note"></small><nav>
+<a id="pdf" href="Starship-Tower-Jets-EN.pdf">PDF</a><a href="sweep.csv" download>CSV</a><a id="save" download>MP4 ↓</a>
+<a href="https://github.com/romanko/starship-tower-jets">GitHub ↗</a></nav></footer>
+<p role="status" id="status"></p></main>
+<script src="three.js"></script><script type="module" src="player.js"></script></html>
