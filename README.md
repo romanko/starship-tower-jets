@@ -16,8 +16,8 @@ Switch between video and live 3D at the same point in the 45-second presentation
 
 ## Related mission
 
-[**Just Send One · Explore the Mars mission →**](https://romanko.github.io/just-send-one/)
-Could an orbital refueling test send a scout ahead of the Mars fleet? [Source and flight data](https://github.com/romanko/just-send-one)
+[**Mars-2027 · Explore the Mars mission →**](https://romanko.github.io/mars2027/)
+Could an orbital refueling test send a scout ahead of the Mars fleet? [Source and flight data](https://github.com/romanko/mars2027)
 
 ## What makes the difference?
 

@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id)
 const video=$('movie'), seek=$('seek')
 let ua=false, model=false, render, frame, start, pos=0
 function labels(){
- $('mars').textContent=ua?'Марс · Just Send One →':'Mars · Just Send One →'
+ $('mars').textContent=ua?'Марс-2027 →':'Mars-2027 →'
  document.documentElement.lang=ua?'uk':'en'
  $('en').ariaPressed=String(!ua)
  $('uk').ariaPressed=String(ua)
