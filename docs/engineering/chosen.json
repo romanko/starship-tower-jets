@@ -1,0 +1,39 @@
+{
+  "price": {
+    "profile": "40-25-15",
+    "torque": 0,
+    "guard": 7.72,
+    "safe": 0.06,
+    "linear": true,
+    "bound": 0.54,
+    "cost": 700
+  },
+  "sameCam": {
+    "profile": "40-25-15",
+    "torque": 0,
+    "guard": 7.72,
+    "safe": 0.06,
+    "linear": true,
+    "bound": 0.54,
+    "cost": 700,
+    "sync": false
+  },
+  "sameBoth": {
+    "profile": "40-25-15",
+    "torque": 1,
+    "guard": 7.72,
+    "safe": 0.06,
+    "linear": true,
+    "bound": 0.54,
+    "cost": 700
+  },
+  "originalAngles": {
+    "profile": "40-15-10",
+    "torque": 0,
+    "guard": 7.72,
+    "safe": 0.06,
+    "linear": true,
+    "bound": 0.54,
+    "cost": 700
+  }
+}

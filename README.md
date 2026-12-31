@@ -1,10 +1,30 @@
-# Starship Tower Jets
+# MAS v3.4 · Starship Tower Jets
+
+[**Film · UA · 10:58**](https://romanko.github.io/starship-tower-jets/film.html) · [Mission timeline](https://romanko.github.io/starship-tower-jets/#timeline) · [Engineering files](docs/engineering/) · [Reproduce the study](study/v3.4/) · [Mars-2027](https://romanko.github.io/mars2027/)
+
+An independent concept for keeping Starship’s hull clear of the catch arms until the load transfers to its supports. Four tower-mounted air modules provide a short lateral impulse. The simulation uses synthetic sensor data and does not represent SpaceX flight telemetry.
+
+| Mode | Contacts / 1,080 | Holdout / 1,080 | Mean air per approach, primary |
+|---|---:|---:|---:|
+| No tower jets | 204 | 98 | 0 kg |
+| MAS v3.3 | 50 | 15 | 219.32 kg |
+| MAS v3.4 without engine command | 43 | 12 | 83.40 kg |
+| MAS v3.4 synchronized | 35 | 9 | 82.69 kg |
+
+## Інженерна документація
+
+[Резюме PDF](docs/engineering/Brief-uk.pdf) · [Проєкт PDF](docs/engineering/Project-uk.pdf) · [Методика](docs/engineering/Method-uk.md) · [Парні заходи](https://romanko.github.io/starship-tower-jets/engineering/MAS-v3.4.html) · [Код і дані ZIP](docs/engineering/Audit.zip)
+
+Вибірку для налаштування та окрему перевірку наведено роздільно. У контрольному заході мінімальний зазор становив 64,13 мм, пік бокової сили 53,35 кН, пік місцевого тиску на обшивку 7,62 кПа. Перевірка на стенді залишається наступним етапом.
+
+## Archive · v2.0
+
 
 **Could Starship’s autopilot use air jets on the catch arms to keep the hull clear during the last seconds of descent?**
 
 This independent study models a second control channel on the tower. Onboard controls continue to steer the ship. The tower can add a short lateral push without installing new thrusters on the vehicle.
 
-**[**Launch the interactive demo · EN / UA**](https://romanko.github.io/starship-tower-jets/)
+[**Launch the interactive demo · EN / UA**](https://romanko.github.io/starship-tower-jets/v2.0/)
 
 Switch between video and live 3D at the same point in the 45-second presentation. Select a scenario to compare the same approach with tower jets off and on. The 3D view requires WebGL.
 
