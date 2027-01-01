@@ -1,0 +1,43 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="author" content="Команда Корольова"><title>MAS v3.7 · Повітряно-струменева система Мехазілли</title><link rel="stylesheet" href="assets/publication.css"></head><body><header><div><a href="#s01" class="wordmark"><b>MAS</b><span>v3.7</span></a><a href="https://romanko.github.io/" class="team">Команда Корольова</a><nav class="language"><b aria-current="page">UK</b><a href="Brief-en.html">EN</a></nav></div></header><div class="layout one"><main><div class="links"><div><strong>Компонування</strong><a href="Model-uk.html">3D-модель</a><a href="nozzle-axes.csv">40 осей · CSV</a><a href="MAS.glb">GLB</a><a href="Stand-uk.html">Зазор · 60 мс</a></div></div><div class="links"><div><strong>Науковий звіт</strong><a href="uk.html">HTML</a><a href="Project-uk.pdf">PDF</a><a href="Project-uk.docx" download>Word</a></div><div><strong>Стисла довідка</strong><a href="Brief-uk.pdf">PDF</a><a href="Brief-uk.docx" download>Word</a></div></div><section class="chapter" id="s01">
+<h1>Повітряно-струменева система Мехазілли</h1>
+<p class="intro">Mechazilla Air-jet System   /   MAS v3.7   /   Пропозиція для SpaceX</p>
+<p class="p">Пропонуємо коротким імпульсом повітря з клешні відводити теплозахист Starship від балки. На двох клешнях розміщуємо чотири магістралі по 21 м. Камери вежі відстежують зазор. Контролер враховує команди двигунам і вибирає сопла з боку зближення. Штатні опори корабля сідають на рейки.</p>
+<figure><div class="plot"><a href="Model-uk.html"><img alt="Схема захоплення знизу. Помаранчевим виділено магістралі, блакитним — осі сопел." src="assets/system-uk.svg" width="1000" height="384"></a></div><figcaption>Схема захоплення знизу. Помаранчевим виділено магістралі, блакитним — осі сопел.</figcaption></figure>
+<h3 class="h">Один порив вітру · Два заходи</h3>
+<p class="p">Порив 7 м/с діє 0,65 с. Бортове керування працює в обох заходах. На 0,900 с без корекції плитка торкається балки. З повітряною корекцією в цю мить залишається 78,95 мм. Найменший зазор за весь захід становить 58,36 мм на 0,528 с.</p>
+<p class="caption">Таблиця 1. Результати моделювання для вікна 60 мс</p>
+<div class="table-wrap" tabindex="0"><table class="numeric"><colgroup><col style="width:62.353%"><col style="width:18.824%"><col style="width:18.824%"></colgroup>
+<thead>
+<tr>
+<th scope="col">Модель v3.6 · 60 мс</th>
+<th scope="col">Без MAS</th>
+<th scope="col">З MAS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Ранні контакти · основна серія</th>
+<td>202</td>
+<td>51</td>
+</tr>
+<tr>
+<th scope="row">Ранні контакти · перевірна серія</th>
+<td>99</td>
+<td>12</td>
+</tr>
+<tr>
+<th scope="row">Перевищення ходу рейок · основна серія</th>
+<td>152</td>
+<td>173</td>
+</tr>
+<tr>
+<th scope="row">Стабілізація · основна серія</th>
+<td>662</td>
+<td>780</td>
+</tr>
+</tbody></table></div>
+<p class="caption">По 1 080 пар заходів у серії. Числа характеризують сценарії моделі. Ранні контакти обшивки враховано до 1,10 с включно.</p>
+<h3 class="h">Пропозиція для першого випробування</h3>
+<p class="p">Випробувати два сусідні сопла на криволінійній секції зі штатними плитками. Виміряти розподіл тиску та силу під час окремих і спільних імпульсів. Для всього комплекту модель дає піки 47,88 кН і 7,56 кПа. Маса чотирьох магістралей із соплами й затворами — 9,17 т без системи живлення, кріплень і захисту.</p>
+<p class="caption">Команда Корольова   /   Незалежне дослідження   ·   Розрахункова база v3.6</p>
+</section><div class="back"><a href="#s01">↑ До початку</a><a href="https://romanko.github.io/">Команда Корольова  ↗</a></div></main></div><script src="assets/reader.js"></script></body></html>

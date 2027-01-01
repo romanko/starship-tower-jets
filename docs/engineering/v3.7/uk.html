@@ -1,0 +1,1059 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="author" content="Команда Корольова"><title>MAS v3.7 · Повітряно-струменева система Мехазілли</title><link rel="stylesheet" href="assets/publication.css"></head><body><header><div><a href="#s01" class="wordmark"><b>MAS</b><span>v3.7</span></a><a href="https://romanko.github.io/" class="team">Команда Корольова</a><nav class="language"><b aria-current="page">UK</b><a href="en.html">EN</a></nav></div></header><div class="layout"><aside><details class="toc-menu" open><summary>Зміст</summary><nav class="toc" aria-label="Зміст"><a href="#s01"><span>01</span>Довідка</a><a href="#s02"><span>02</span>Геометрія захоплення</a><a href="#s03"><span>03</span>Чотири модулі на вежі</a><a href="#s04"><span>04</span>Витрата, сила й тиск на плитки</a><a href="#s05"><span>05</span>Спільне керування</a><a href="#s06"><span>06</span>Один порив, два заходи</a><a href="#s07"><span>07</span>Вплив опор на зазор</a><a href="#s08"><span>08</span>Дві серії парних заходів</a><a href="#s09"><span>09</span>Від першого дотику до стабілізації</a><a href="#s10"><span>10</span>Внесок синхронізації</a><a href="#s11"><span>11</span>Хвилі тиску в магістралях</a><a href="#s12"><span>12</span>Вибір часу зміни витрати</a><a href="#s13"><span>13</span>Переріз і гнізда сопел</a><a href="#s14"><span>14</span>Маса чотирьох магістралей</a><a href="#s15"><span>15</span>Перевірка гнізд сопел</a><a href="#s16"><span>16</span>Чутливість до умов подачі</a><a href="#s17"><span>17</span>Відтворюваність і перевірка моделі</a><a href="#s18"><span>18</span>Конфігурація для першого стенда</a><a href="#s19"><span>19</span>Порівняння режимів</a></nav></details></aside><main><div class="links"><div><strong>Компонування</strong><a href="Model-uk.html">3D-модель</a><a href="nozzle-axes.csv">40 осей · CSV</a><a href="MAS.glb">GLB</a><a href="Stand-uk.html">Зазор · 60 мс</a></div></div><div class="links"><div><strong>Науковий звіт</strong><a href="Project-uk.pdf">PDF</a><a href="Project-uk.docx" download>Word</a></div><div><strong>Стисла довідка</strong><a href="Brief-uk.html">HTML</a><a href="Brief-uk.pdf">PDF</a><a href="Brief-uk.docx" download>Word</a></div><div class="data"><a href="Audit.zip" download>Код і розрахунки · ZIP</a><a href="mas-v3.6.json" download>JSON</a><a href="Method-uk.md" download>Markdown</a><a href="SHA256SUMS.txt">SHA-256</a></div></div><section class="chapter" id="s01">
+<h1>Повітряно-струменева система Мехазілли</h1>
+<p class="intro">Mechazilla Air-jet System   /   MAS v3.7   /   Пропозиція для SpaceX</p>
+<p class="p">Пропонуємо коротким імпульсом повітря з клешні відводити теплозахист Starship від балки. На двох клешнях розміщуємо чотири магістралі по 21 м. Камери вежі відстежують зазор. Контролер враховує команди двигунам і вибирає сопла з боку зближення. Штатні опори корабля сідають на рейки.</p>
+<figure><div class="plot"><a href="Model-uk.html"><img alt="Схема захоплення знизу. Помаранчевим виділено магістралі, блакитним — осі сопел." src="assets/system-uk.svg" width="1000" height="384"></a></div><figcaption>Схема захоплення знизу. Помаранчевим виділено магістралі, блакитним — осі сопел.</figcaption></figure>
+<h3 class="h">Один порив вітру · Два заходи</h3>
+<p class="p">Порив 7 м/с діє 0,65 с. Бортове керування працює в обох заходах. На 0,900 с без корекції плитка торкається балки. З повітряною корекцією в цю мить залишається 78,95 мм. Найменший зазор за весь захід становить 58,36 мм на 0,528 с.</p>
+<p class="caption">Таблиця 1. Результати моделювання для вікна 60 мс</p>
+<div class="table-wrap" tabindex="0"><table class="numeric"><colgroup><col style="width:62.353%"><col style="width:18.824%"><col style="width:18.824%"></colgroup>
+<thead>
+<tr>
+<th scope="col">Модель v3.6 · 60 мс</th>
+<th scope="col">Без MAS</th>
+<th scope="col">З MAS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Ранні контакти · основна серія</th>
+<td>202</td>
+<td>51</td>
+</tr>
+<tr>
+<th scope="row">Ранні контакти · перевірна серія</th>
+<td>99</td>
+<td>12</td>
+</tr>
+<tr>
+<th scope="row">Перевищення ходу рейок · основна серія</th>
+<td>152</td>
+<td>173</td>
+</tr>
+<tr>
+<th scope="row">Стабілізація · основна серія</th>
+<td>662</td>
+<td>780</td>
+</tr>
+</tbody></table></div>
+<p class="caption">По 1 080 пар заходів у серії. Числа характеризують сценарії моделі. Ранні контакти обшивки враховано до 1,10 с включно.</p>
+<h3 class="h">Пропозиція для першого випробування</h3>
+<p class="p">Випробувати два сусідні сопла на криволінійній секції зі штатними плитками. Виміряти розподіл тиску та силу під час окремих і спільних імпульсів. Для всього комплекту модель дає піки 47,88 кН і 7,56 кПа. Маса чотирьох магістралей із соплами й затворами — 9,17 т без системи живлення, кріплень і захисту.</p>
+<p class="caption">Команда Корольова   /   Незалежне дослідження   ·   Розрахункова база v3.6</p>
+</section>
+<section class="chapter" id="s02">
+<h2><span class="ord">02</span>Геометрія захоплення</h2>
+<p class="p">Під час захоплення Super Heavy у п’ятому польоті масу прискорювача прийняли клешні вежі <a class="cite" href="#ref-2">[2]</a>. Для дослідження верхнього ступеня ми задали власну геометрію Starship. Вона розрізняє контакт двох опор із рейками та небажаний контакт обшивки з балкою.</p>
+<figure><div class="plot"><a href="assets/geometry-uk.svg"><img alt="Рисунок 1. Вид поперек клешень. Розміри вздовж осі Y подано в одному масштабі." src="assets/geometry-uk.svg" width="1000" height="276"></a></div><figcaption>Рисунок 1. Вид поперек клешень. Розміри вздовж осі Y подано в одному масштабі.</figcaption></figure>
+<p class="caption">Таблиця 2. Геометрія розрахункової моделі</p>
+<div class="table-wrap" tabindex="0"><table class="facts"><colgroup><col style="width:25.000%"><col style="width:75.000%"></colgroup>
+<tbody>
+<tr>
+<th scope="row">±4,650 м</th>
+<td>Внутрішні грані нерухомих балок</td>
+</tr>
+<tr>
+<th scope="row">±5,327 м</th>
+<td>Осі рейок, ширина кожної 1,305 м</td>
+</tr>
+<tr>
+<th scope="row">±5,012 м</th>
+<td>Центри опор, ширина підошви 0,316 м</td>
+</tr>
+<tr>
+<th scope="row">12,48 м</th>
+<td>Висота опор над центром мас корабля</td>
+</tr>
+<tr>
+<th scope="row">220 мм</th>
+<td>Вільна висота рейки над балкою й межа ходу моделі</td>
+</tr>
+</tbody></table></div>
+<h3 class="h">Звідки взялися 217 і 203 мм</h3>
+<p class="p">За кута нахилу θ перепад висоти центрів опор залежить від відстані b між ними. У попередній ілюстрації взяли 10,70 м із моделі прискорювача. За того самого кута 1,161° це дає 216,8 мм. Для Starship відстань 10,024 м дає 203,1 мм.</p>
+<div class="math-wrap" tabindex="0"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Δh&#160;=&#160;b&#160;|sin&#160;θ|</mtext></mrow></math><span>(1)</span></div></div>
+<p class="p">У v3.6 на 1,10 с модуль кута дорівнює 1,116°, а перепад становить 195,2 мм. Фактичне стиснення кожної рейки обчислюємо окремо за висотою та перекриттям поверхонь.</p>
+<h3 class="h">Як вимірюємо зазор</h3>
+<p class="p">Вище позначки 9,88 м від центра мас радіус корпусу зменшується на 135 мм за 2,60 м висоти. На обох бортах визначаємо відстань до верхнього й нижнього країв балки заввишки 350 мм. Якщо стик циліндра з конусом лежить між цими краями, враховуємо також відстань на стику. Найменше значення визначає зазор.</p>
+</section>
+<section class="chapter" id="s03">
+<h2><span class="ord">03</span>Чотири модулі на вежі</h2>
+<p class="p">У двох клешнях розміщуємо по дві прямокутні магістралі завдовжки 21 м. У кожній є десять заглиблених сопел. Балони та арматуру розміщуємо за захисними поверхнями. Умовні позначення сопел на рисунку показують напрям дії.</p>
+<figure><div class="plot"><a href="assets/array-uk.svg"><img alt="Рисунок 2. Вигляд у плані. Ряди 12 і 11 першої клешні. Колір показує нахил у поперечному перерізі." src="assets/array-uk.svg" width="1000" height="247"></a></div><figcaption>Рисунок 2. Вигляд у плані. Ряди 12 і 11 першої клешні. Колір показує нахил у поперечному перерізі.</figcaption></figure>
+<p class="caption">Таблиця 3. Нумерація в кожному ряду від 1 до 10</p>
+<div class="table-wrap" tabindex="0"><table class="facts"><colgroup><col style="width:25.000%"><col style="width:75.000%"></colgroup>
+<tbody>
+<tr>
+<th scope="row">40°</th>
+<td>Позиції 4–7 у центральній частині</td>
+</tr>
+<tr>
+<th scope="row">25°</th>
+<td>Проміжні позиції 3 і 8</td>
+</tr>
+<tr>
+<th scope="row">15°</th>
+<td>Крайні позиції 1, 2, 9 і 10</td>
+</tr>
+</tbody></table></div>
+<h3 class="h">Просторовий напрям</h3>
+<p class="p">Після поздовжнього повороту осей дійсний нахил до горизонталі становить 4,73–39,89°. Модель використовує одиничні вектори всіх 40 сопел <a class="cite" href="#ref-1">[1]</a>. Наприклад, код 412 означає позицію 4, клешню 1, ряд 2. На протилежній клешні поперечна складова змінює знак.</p>
+<p class="p">Найменша відстань до ферми в успадкованій геометрії становить 2,032σ за вибраного контуру 2σ. Різниця 1,6 % робить перевірку ширини струменя та похибок монтажу першочерговою.</p>
+<h3 class="h">Перевірка орієнтації сопла 412</h3>
+<p class="p">У системі клешні вісь x проходить упоперек, y спрямована вгору, z уздовж балки. Сопло 412 розташоване на позначці z = 22,941 м. Його одиничний вектор (0,7255, −0,6088, −0,3209) дає кут 40° у перерізі, 23,86° у плані до вежі та нахил 37,50° до горизонталі.</p>
+<h3 class="h">Зв’язок із проєктом Roadster</h3>
+<p class="p">Ідея чотирьох комплектів Tesla Roadster пояснює модульну побудову MAS. Тиск, запас повітря, розміри сопел і циклограму задає Команда Корольова для цієї моделі.</p>
+</section>
+<section class="chapter" id="s04">
+<h2><span class="ord">04</span>Витрата, сила й тиск на плитки</h2>
+<p class="p">Модель поділяє запас 1 141 кг повітря між чотирма групами по 285,25 кг. Початковий тиск у балонах становить 300 бар. Після регулювання тиск у магістралі на 30 бар вищий за атмосферний. За прийнятої атмосфери це 31,01325 бар абсолютного тиску.</p>
+<h3 class="h">Пропускна здатність сопла</h3>
+<p class="p">Для повітря взято γ = 1,4, R = 287 Дж/(кг·К), повну температуру 293,15 К та коефіцієнт витрати 0,95. Критичну витрату визначають площа горловини та повні параметри газу перед нею <a class="cite" href="#ref-3">[3]</a>.</p>
+<div class="math-wrap" tabindex="0"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mtext>ṁ</mtext><mtext>max</mtext></msub><mtext>&#160;=&#160;</mtext><msub><mtext>C</mtext><mtext>d</mtext></msub><mtext>&#160;</mtext><msub><mtext>A</mtext><mtext>t</mtext></msub><mtext>&#160;</mtext><msub><mtext>p</mtext><mtext>0</mtext></msub><mtext>&#160;</mtext><msqrt><mfrac><mtext>γ</mtext><mrow><mtext>R&#160;</mtext><msub><mtext>T</mtext><mtext>0</mtext></msub></mrow></mfrac></msqrt><mtext>&#160;</mtext><msup><mrow><mo>(</mo><mfrac><mtext>2</mtext><mtext>γ&#160;+&#160;1</mtext></mfrac><mo>)</mo></mrow><mfrac><mtext>γ&#160;+&#160;1</mtext><mtext>2(γ&#160;−&#160;1)</mtext></mfrac></msup></mrow></math><span>(2)</span></div></div>
+<p class="caption">Таблиця 4. Режим сопла з горловиною Ø81,5 мм і виходом Ø94 мм</p>
+<div class="table-wrap" tabindex="0"><table class="facts"><colgroup><col style="width:25.000%"><col style="width:75.000%"></colgroup>
+<tbody>
+<tr>
+<th scope="row">36,28 кг/с</th>
+<td>Критична витрата. Початковий запит на сопло 32,5 кг/с</td>
+</tr>
+<tr>
+<th scope="row">1,692</th>
+<td>Число Маха на виході за надзвуковим розв’язком</td>
+</tr>
+<tr>
+<th scope="row">6,358 бар</th>
+<td>Абсолютний тиск у вихідному перерізі</td>
+</tr>
+<tr>
+<th scope="row">463,1 м/с</th>
+<td>Швидкість на виході</td>
+</tr>
+<tr>
+<th scope="row">565,32 м/с</th>
+<td>Еквівалентна швидкість з урахуванням тиску на зрізі</td>
+</tr>
+</tbody></table></div>
+<div class="math-wrap" tabindex="0"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mtext>F</mtext><mtext>jet</mtext></msub><mtext>&#160;=&#160;</mtext><msub><mtext>ṁ</mtext><mtext>max</mtext></msub><mtext>&#160;</mtext><msub><mtext>u</mtext><mtext>e</mtext></msub><mtext>&#160;+&#160;</mtext><mrow><mo>(</mo><mrow><msub><mtext>p</mtext><mtext>e</mtext></msub><mtext>&#160;−&#160;</mtext><msub><mtext>p</mtext><mtext>a</mtext></msub></mrow><mo>)</mo></mrow><mtext>&#160;</mtext><msub><mtext>A</mtext><mtext>e</mtext></msub></mrow></math><span>(3)</span></div></div>
+<p class="p">У формулі для повного відкриття враховано тиск на зрізі <a class="cite" href="#ref-4">[4]</a>. За часткового відкриття обидва доданки масштабуємо за часткою витрати. Коефіцієнт передавання імпульсу корпусу прийнято рівним 0,50. Його потрібно виміряти на стенді.</p>
+<h3 class="h">Розподіл навантаження</h3>
+<p class="p">Для 48,01 кН за рівномірних 10 кПа потрібно щонайменше 4,80 м² плоскої поверхні. На циліндрі вигідно подовжувати пляму вздовж осі корабля. У моделі ширина σ зростає з відстанню L за законом σ = 0,10 + 0,08L у метрах. У місцях перекриття тиск від струменів додається.</p>
+<p class="caption">Таблиця 5. Вплив коефіцієнта передавання імпульсу η на контрольний захід</p>
+<div class="table-wrap" tabindex="0"><table class="numeric"><colgroup><col style="width:10.588%"><col style="width:24.412%"><col style="width:18.824%"><col style="width:22.941%"><col style="width:23.235%"></colgroup>
+<thead>
+<tr>
+<th scope="col">η</th>
+<th scope="col">Мін. зазор, мм</th>
+<th scope="col">Сила, кН</th>
+<th scope="col">Тиск, кПа</th>
+<th scope="col">Повітря, кг</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">0,35</th>
+<td>48,67</td>
+<td>33,61</td>
+<td>5,29</td>
+<td>177,09</td>
+</tr>
+<tr>
+<th scope="row">0,45</th>
+<td>55,96</td>
+<td>43,21</td>
+<td>6,80</td>
+<td>158,13</td>
+</tr>
+<tr>
+<th scope="row">0,50</th>
+<td>58,90</td>
+<td>48,01</td>
+<td>7,55</td>
+<td>146,40</td>
+</tr>
+<tr>
+<th scope="row">0,55</th>
+<td>61,44</td>
+<td>52,81</td>
+<td>8,31</td>
+<td>146,40</td>
+</tr>
+<tr>
+<th scope="row">0,65</th>
+<td>65,60</td>
+<td>62,41</td>
+<td>9,82</td>
+<td>135,03</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="chapter" id="s05">
+<h2><span class="ord">05</span>Спільне керування</h2>
+<p class="p">Корабель масою 200 т із боковою швидкістю 0,20 м/с має поперечний імпульс 40 кН·с. Двигуни прикладають силу нижче центра мас, а струмені вежі діють вище. Так можна впливати і на перенесення центра мас, і на кут нахилу корабля.</p>
+<p class="p">Для моменту інерції I взято еквівалентний циліндр завдовжки 52 м і радіусом 4,5 м. Звідси I = 46 079 т·м². До відсічки вертикальна складова тяги врівноважує вагу, плече бічної тяги становить 23 м. Розглядаємо три переміщення та один кут нахилу.</p>
+<div class="math-wrap" tabindex="0"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>I&#160;α&#160;=&#160;</mtext><msub><mtext>M</mtext><mtext>jet</mtext></msub><mtext>&#160;+&#160;</mtext><msub><mtext>M</mtext><mtext>engine</mtext></msub><mtext>&#160;+&#160;Σ&#160;</mtext><mrow><mo>(</mo><mrow><msub><mtext>h</mtext><mtext>i</mtext></msub><mtext>&#160;</mtext><msub><mtext>T</mtext><mtext>y,i</mtext></msub><mtext>&#160;−&#160;</mtext><msub><mtext>ℓ</mtext><mtext>i</mtext></msub><mtext>&#160;</mtext><msub><mtext>R</mtext><mtext>i</mtext></msub></mrow><mo>)</mo></mrow></mrow></math><span>(4)</span></div></div>
+<p class="p">Кутове прискорення α визначає сума моментів відносно центра мас. Вісь Y проходить поперек клешень, плече h відраховуємо вгору. Для поперечного руху враховано силу вітру, керовану тягу, струмені та тертя опор. Момент кожної вертикальної реакції залежить від плеча ℓ до середини перекриття.</p>
+<p class="caption">Таблиця 6. Цикл вимірювання та дії</p>
+<div class="table-wrap" tabindex="0"><table class="facts"><colgroup><col style="width:25.000%"><col style="width:75.000%"></colgroup>
+<tbody>
+<tr>
+<th scope="row">2 мс</th>
+<td>Крок механіки корабля й опор</td>
+</tr>
+<tr>
+<th scope="row">10 мс</th>
+<td>Оновлення геометрії струменів і стану модулів</td>
+</tr>
+<tr>
+<th scope="row">20 мс</th>
+<td>Період синтетичних кадрів і окремо затримка виміру</td>
+</tr>
+<tr>
+<th scope="row">40 мс</th>
+<td>Повторний вибір сопел за прогнозом зазору</td>
+</tr>
+<tr>
+<th scope="row">20 мс</th>
+<td>Затримка між командою та початком відкриття</td>
+</tr>
+<tr>
+<th scope="row">50 мс</th>
+<td>Базове вікно усереднення витрати. Зсув центра імпульсу 25 мс</td>
+</tr>
+</tbody></table></div>
+<h3 class="h">Вибір сопел</h3>
+<p class="p">Якщо прогнозований зазор менший за 60 мм, система добирає до восьми сопел, щонайбільше чотири на магістраль. Кожну наступну команду оцінює за силою, моментом, витратою й сумою тисків. Уставка прогнозу становить 7,72 кПа. Запит на модуль відсікається за тиску нижче 60 бар.</p>
+<p class="p">У вибраному алгоритмі команда двигуна уточнює оцінку руху й потрібну поперечну силу <a class="cite" href="#ref-1">[1]</a>. Окрему компенсацію моменту двигуна вимкнено. На 0,42 с тяга дає +93,33 кН, а вежа −38,57 кН. На 0,70 с обидві сили вже спрямовані до −Y.</p>
+</section>
+<section class="chapter" id="s06">
+<h2><span class="ord">06</span>Один порив, два заходи</h2>
+<p class="p">Початкове зміщення становить +100 мм, бокова швидкість +0,20 м/с, швидкість зниження 1,00 м/с. Порив +7 м/с діє від 0,15 до 0,80 с. Нуль часу відповідає початку розрахунку. В обох заходах працює бортове керування.</p>
+<div class="math-wrap" tabindex="0"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mtext>F</mtext><mtext>wind</mtext></msub><mtext>&#160;=&#160;K&#160;W&#160;|W|</mtext></mrow></math><span>(5)</span></div></div>
+<p class="p">У моделі R7 <a class="cite" href="#ref-1">[1]</a> коефіцієнт K дорівнює 0,22756 кН·с²/м². За швидкості вітру W = +7 м/с бічна сила становить +11,15 кН, імпульс за 0,65 с дії пориву дорівнює +7,25 кН·с.</p>
+<figure class="trace" data-plot="gap"><div class="plot"><img alt="Рисунок 3. Найменша відстань між обшивкою та балками. Штрихова крива закінчується в момент контакту." src="assets/gap-uk.svg" width="1000" height="372"><svg viewBox="0 0 1000 372" aria-hidden="true" class="overlay"><line y1="63" y2="317" stroke="#253242" stroke-width="1.8"/><circle r="7.3" stroke="white" stroke-width="2" fill="#006b9d"/><circle r="7.3" stroke="white" stroke-width="2" fill="#b54d16"/></svg></div><figcaption>Рисунок 3. Найменша відстань між обшивкою та балками. Штрихова крива закінчується в момент контакту.　<a href="assets/gap-uk.svg">SVG ↗</a></figcaption><div class="probe"><div class="knob"><input aria-label="Час, секунди" id="t-gap" type="range" min="0" max="1100" step="2" value="900"><output for="t-gap"></output></div><dl style="--n:2"><div><dt>З корекцією</dt><dd>—</dd></div><div><dt>Без корекції</dt><dd>—</dd></div></dl><div class="presets"><button type="button" data-ms="526">Мінімум</button><button type="button" data-ms="900">Контакт без MAS</button><button type="button" data-ms="1100">Кінець порівняння</button></div></div></figure>
+<p class="caption">Таблиця 7. Події контрольного заходу</p>
+<div class="table-wrap" tabindex="0"><table class="facts"><colgroup><col style="width:25.000%"><col style="width:75.000%"></colgroup>
+<tbody>
+<tr>
+<th scope="row">0,060 с</th>
+<td>Початок відкриття клапанів після першої команди</td>
+</tr>
+<tr>
+<th scope="row">0,110 с</th>
+<td>Піки сили 48,01 кН і тиску на обшивці 7,55 кПа</td>
+</tr>
+<tr>
+<th scope="row">0,526 с</th>
+<td>Мінімум зазору з MAS, 58,90 мм</td>
+</tr>
+<tr>
+<th scope="row">0,790 с</th>
+<td>Завершення подачі повітря. Поперечний імпульс −26,32 кН·с</td>
+</tr>
+<tr>
+<th scope="row">0,900 с</th>
+<td>Контакт без MAS. За ввімкненої корекції зазор 79,58 мм</td>
+</tr>
+<tr>
+<th scope="row">1,100 с</th>
+<td>Зазор 84,47 мм. Навантажена одна опора</td>
+</tr>
+</tbody></table></div>
+<h3 class="h">Зв’язок із попереднім розрахунком</h3>
+<p class="p">У v3.4 на 0,90 с було 88,33 мм <a class="cite" href="#ref-1">[1]</a>. У v3.6 враховано тиск перед соплом, кінцеву площу виходу, час зміни витрати й реакції опор. На 0,90 с перша опора ще не навантажена у варіанті з MAS. Внесок опор стає помітним пізніше.</p>
+</section>
+<section class="chapter" id="s07">
+<h2><span class="ord">07</span>Вплив опор на зазор</h2>
+<p class="p">У базовому заході подача завершується за 116 мс до дотику опори. Після дотику вертикальна реакція рейки створює момент, який змінює нахил і зазор. За вікна 60 мс подача завершується за 106 мс до дотику.</p>
+<p class="p">Після першого дотику тяга спадає за 80 мс, якщо планова відсічка не настане раніше. Кожну рейку моделюємо незалежною пружиною та демпфером. Підошва передає реакцію через середину ділянки перекриття, як за податливого контакту.</p>
+<div class="math-wrap" tabindex="0"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>R&#160;=&#160;max&#160;</mtext><mrow><mo>(</mo><mrow><mtext>0,&#160;&#160;kδ&#160;+&#160;c&#160;v&#160;min&#160;</mtext><mrow><mo>(</mo><mrow><mtext>1,&#160;</mtext><mfrac><mtext>δ</mtext><mtext>0,015</mtext></mfrac></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow></math><span>(6)</span></div></div>
+<p class="p">Для стиснення δ &gt; 0 жорсткість k = 10 МН/м, коефіцієнт демпфування c = 2 МН·с/м. Додатна швидкість v відповідає зближенню. Демпфування досягає повної дії за 15 мм ходу. За відсутності перекриття або стиснення реакція дорівнює нулю.</p>
+<figure class="trace" data-plot="loads"><div class="plot"><img alt="Рисунок 4. Навантаження від першого дотику до 5 с. Штрихова лінія показує вагу корабля." src="assets/loads-uk.svg" width="1000" height="371"><svg viewBox="0 0 1000 371" aria-hidden="true" class="overlay"><line y1="63" y2="316" stroke="#253242" stroke-width="1.8"/><circle r="7.3" stroke="white" stroke-width="2" fill="#006b9d"/><circle r="7.3" stroke="white" stroke-width="2" fill="#007d77"/><circle r="7.3" stroke="white" stroke-width="2" fill="#1c3444"/></svg></div><figcaption>Рисунок 4. Навантаження від першого дотику до 5 с. Штрихова лінія показує вагу корабля.　<a href="assets/loads-uk.svg">SVG ↗</a></figcaption><div class="probe"><div class="knob"><input aria-label="Час, секунди" id="t-loads" type="range" min="800" max="5000" step="2" value="1250"><output for="t-loads"></output></div><dl style="--n:3"><div><dt>Рейка −Y</dt><dd>—</dd></div><div><dt>Рейка +Y</dt><dd>—</dd></div><div><dt>Сума реакцій</dt><dd>—</dd></div></dl><div class="presets"><button type="button" data-ms="906">Перша опора</button><button type="button" data-ms="1218">Друга опора</button><button type="button" data-ms="1250">Пік суми</button><button type="button" data-ms="4624">Стабілізація</button><button type="button" data-ms="5000">Кінець</button></div></div></figure>
+<p class="caption">Таблиця 8. Послідовність навантаження</p>
+<div class="table-wrap" tabindex="0"><table class="numeric"><colgroup><col style="width:42.353%"><col style="width:28.824%"><col style="width:28.824%"></colgroup>
+<thead>
+<tr>
+<th scope="col">Величина</th>
+<th scope="col">−Y</th>
+<th scope="col">+Y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Перший дотик</th>
+<td>0,906 с</td>
+<td>1,218 с</td>
+</tr>
+<tr>
+<th scope="row">Швидкість зближення</th>
+<td>1,111 м/с</td>
+<td>0,490 м/с</td>
+</tr>
+<tr>
+<th scope="row">Найбільший хід</th>
+<td>179,23 мм</td>
+<td>144,48 мм</td>
+</tr>
+<tr>
+<th scope="row">Максимальна реакція</th>
+<td>2 256,5 кН</td>
+<td>1 514,5 кН</td>
+</tr>
+<tr>
+<th scope="row">Реакція на 5 с</th>
+<td>940,1 кН</td>
+<td>1 021,9 кН</td>
+</tr>
+</tbody></table></div>
+<p class="p">Інтервал між дотиками опор становить 312 мс. Піки реакцій настають на 1,100 та 2,004 с. Найбільша одночасна сума становить 2,920 МН на 1,250 с, або 1,49 ваги корабля.</p>
+</section>
+<section class="chapter" id="s08">
+<h2><span class="ord">08</span>Дві серії парних заходів</h2>
+<p class="p">Основна серія FULL повторює 480 і 600 сценаріїв R7 <a class="cite" href="#ref-1">[1]</a>. Перевірна серія HOLD містить 1 080 інших комбінацій. Для кожної пари збережено зміщення, швидкість, порив, момент відсічки та реалізацію шуму вимірювань.</p>
+<p class="p">У HOLD модуль швидкості вітру становить 7–25 м/с. Зміщення обмежене ±8 см, швидкість ±16 см/с. Порив починається на 0–350 мс, завершується на 800–1 100 мс. Планова ділянка без тяги триває від 0 до 300 мс до позначки 1,10 с.</p>
+<p class="caption">Таблиця 9. Результат кожного заходу. У кожному рядку 1 080 випадків</p>
+<div class="table-wrap" tabindex="0"><table class="numeric"><colgroup><col style="width:25.294%"><col style="width:13.235%"><col style="width:15.000%"><col style="width:12.647%"><col style="width:15.588%"><col style="width:18.235%"></colgroup>
+<thead>
+<tr>
+<th scope="col">Серія</th>
+<th scope="col">Ранні</th>
+<th scope="col">&gt;220 мм</th>
+<th scope="col">Пізні</th>
+<th scope="col">Рух</th>
+<th scope="col">Стабільні</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">FULL · без MAS</th>
+<td>202</td>
+<td>152</td>
+<td>46</td>
+<td>18</td>
+<td>662</td>
+</tr>
+<tr>
+<th scope="row">FULL · з MAS</th>
+<td>50</td>
+<td>175</td>
+<td>38</td>
+<td>36</td>
+<td>781</td>
+</tr>
+<tr>
+<th scope="row">HOLD · без MAS</th>
+<td>99</td>
+<td>175</td>
+<td>27</td>
+<td>29</td>
+<td>750</td>
+</tr>
+<tr>
+<th scope="row">HOLD · з MAS</th>
+<td>12</td>
+<td>165</td>
+<td>12</td>
+<td>26</td>
+<td>865</td>
+</tr>
+</tbody></table></div>
+<p class="p">Ранній контакт обшивки включає 1,10 с. Далі враховано першу з двох подій — перевищення ходу 220 мм або пізній контакт. У решті випадків на 5 с перевіряємо критерій стабілізації. Усі п’ять категорій взаємно виключні.</p>
+<p class="caption">Таблиця 10. Що змінилося в тих самих парах після ввімкнення MAS</p>
+<div class="table-wrap" tabindex="0"><table class="numeric"><colgroup><col style="width:61.765%"><col style="width:19.118%"><col style="width:19.118%"></colgroup>
+<thead>
+<tr>
+<th scope="col">Зміна</th>
+<th scope="col">FULL</th>
+<th scope="col">HOLD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Усунуто ранній контакт</th>
+<td>152</td>
+<td>87</td>
+</tr>
+<tr>
+<th scope="row">Виник ранній контакт</th>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row">Досягнуто стабілізації</th>
+<td>127</td>
+<td>120</td>
+</tr>
+<tr>
+<th scope="row">Втрачено стабілізацію</th>
+<td>8</td>
+<td>5</td>
+</tr>
+</tbody></table></div>
+<h3 class="h">Що сталося після першої секунди</h3>
+<p class="p">Із 152 усунених ранніх контактів у FULL 38 завершилися стабілізацією. Ще в 32 випадках контакт стався пізніше, у 55 вичерпано хід, у 27 рух тривав. Тому зазор і стабілізацію оцінюємо окремо.</p>
+</section>
+<section class="chapter" id="s09">
+<h2><span class="ord">09</span>Від першого дотику до стабілізації</h2>
+<h3 class="h">Критерій стабілізації</h3>
+<p class="p">За вимкненої тяги кожна опора сприймає понад 20 % ваги. Сума реакцій відрізняється від ваги щонайбільше на 5 %, різниця реакцій менша за 20 % ваги. Модулі горизонтальних швидкостей центра мас, швидкостей зближення та поперечного ковзання на обох опорах менші за 0,05 м/с. Кутова швидкість за модулем нижча за 0,005 рад/с.</p>
+<p class="p">Усі умови мають виконуватися безперервно 0,20 с і далі до 5 с. У контрольному заході остання умова за швидкістю виконується від 4,424 с. Стабілізацію реєструємо на 4,624 с.</p>
+<h3 class="h">Поперечне утримання</h3>
+<div class="math-wrap" tabindex="0"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>T&#160;=&#160;−μ&#160;R&#160;</mtext><mfrac><mtext>u</mtext><mrow><mtext>max&#160;</mtext><mrow><mo>(</mo><mtext>‖u‖,&#160;0,03</mtext><mo>)</mo></mrow></mrow></mfrac></mrow></math><span>(7)</span></div></div>
+<p class="p">У базовому розрахунку μ = 0,20. Дотична сила залежить від швидкості ковзання u, а перехід до нуля згладжено нижче 0,03 м/с. За μ = 0,10 обшивка торкається балки на 1,402 с. За μ = 0,125 найменший зазор після 1,10 с дорівнює 41,86 мм. Коефіцієнт тертя потрібно визначити для реальної опорної пари.</p>
+<p class="caption">Таблиця 11. Варіант із плановою ділянкою без тяги до 100 мс</p>
+<div class="table-wrap" tabindex="0"><table class="numeric"><colgroup><col style="width:25.294%"><col style="width:13.235%"><col style="width:15.000%"><col style="width:12.647%"><col style="width:15.588%"><col style="width:18.235%"></colgroup>
+<thead>
+<tr>
+<th scope="col">Серія</th>
+<th scope="col">Ранні</th>
+<th scope="col">&gt;220 мм</th>
+<th scope="col">Пізні</th>
+<th scope="col">Рух</th>
+<th scope="col">Стабільні</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">FULL · без MAS</th>
+<td>202</td>
+<td>0</td>
+<td>64</td>
+<td>48</td>
+<td>766</td>
+</tr>
+<tr>
+<th scope="row">FULL · з MAS</th>
+<td>50</td>
+<td>0</td>
+<td>60</td>
+<td>69</td>
+<td>901</td>
+</tr>
+<tr>
+<th scope="row">HOLD · без MAS</th>
+<td>93</td>
+<td>0</td>
+<td>46</td>
+<td>69</td>
+<td>872</td>
+</tr>
+<tr>
+<th scope="row">HOLD · з MAS</th>
+<td>12</td>
+<td>0</td>
+<td>18</td>
+<td>64</td>
+<td>986</td>
+</tr>
+</tbody></table></div>
+<p class="p">Початкову висоту змінили разом із тривалістю руху без тяги, щоб зберегти розрахунковий час прибуття. У цих серіях перевищень ходу немає. У HOLD з MAS досягли стабілізації 127 додаткових заходів, водночас шість раніше стабільних заходів втратили її.</p>
+</section>
+<section class="chapter" id="s10">
+<h2><span class="ord">10</span>Внесок синхронізації</h2>
+<p class="p">Для оцінки синхронізації залишили бортове керування увімкненим у кожному заході. Спочатку вежа отримувала тільки дані про положення з чотирьох модельних камер. У другому проході передали команду тяги також оцінювачу та алгоритму вибору сопел. Інші входи моделі збережено.</p>
+<p class="caption">Таблиця 12. Вплив команди тяги за вікна 50 мс</p>
+<div class="table-wrap" tabindex="0"><table class="numeric"><colgroup><col style="width:33.529%"><col style="width:14.706%"><col style="width:15.294%"><col style="width:18.529%"><col style="width:17.941%"></colgroup>
+<thead>
+<tr>
+<th scope="col">Режим</th>
+<th scope="col">Серія</th>
+<th scope="col">Ранні</th>
+<th scope="col">Стабільні</th>
+<th scope="col">Повітря, кг</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">без MAS</th>
+<td>FULL</td>
+<td>202</td>
+<td>662</td>
+<td>0,00</td>
+</tr>
+<tr>
+<th scope="row">Камери</th>
+<td>FULL</td>
+<td>57</td>
+<td>756</td>
+<td>87,11</td>
+</tr>
+<tr>
+<th scope="row">Синхронізація</th>
+<td>FULL</td>
+<td>50</td>
+<td>781</td>
+<td>87,00</td>
+</tr>
+<tr>
+<th scope="row">без MAS</th>
+<td>HOLD</td>
+<td>99</td>
+<td>750</td>
+<td>0,00</td>
+</tr>
+<tr>
+<th scope="row">Камери</th>
+<td>HOLD</td>
+<td>20</td>
+<td>845</td>
+<td>73,82</td>
+</tr>
+<tr>
+<th scope="row">Синхронізація</th>
+<td>HOLD</td>
+<td>12</td>
+<td>865</td>
+<td>75,22</td>
+</tr>
+</tbody></table></div>
+<p class="caption">В останній колонці наведено середню витрату до 1,10 с або до раннього контакту.</p>
+<p class="p">На кожному такті спостереження модель формує чотири незалежні виміри зі стандартним відхиленням 3 мм. Дві пари точок рознесені на 12 м за висотою. Оцінювач переносить виміряне положення на момент керування з урахуванням затримки.</p>
+<h3 class="h">Що змінилося в парних заходах</h3>
+<p class="p">Передавання команди тяги усунуло сім ранніх контактів у FULL і вісім у HOLD. У FULL всі сім стали пізніми. У HOLD сім стали пізніми, ще в одному заході вичерпано хід. Додаткові стабілізації отримано в інших парах. У FULL їх 28 за трьох втрат, у HOLD 22 за двох втрат.</p>
+<h3 class="h">Тиск у зонах перекриття</h3>
+<p class="p">Кожна нова команда містить до восьми сопел. Під час перемикання ще спадає витрата попередньої групи. За вікна 50 мс на межах тактів виявлено до 16 відкритих сопел, між межами до 20. У контрольному заході відповідно 9 і 10.</p>
+<p class="p">В обох серіях по три заходи перевищили прогнозну уставку 7,72 кПа. Максимуми становлять 7,748 і 7,742 кПа. Вибрані для стенда 10 кПа є окремим дослідним орієнтиром. Допустиме навантаження на плитки визначають випробуваннями.</p>
+<p class="caption">За вікна 60 мс у FULL / HOLD зафіксовано 58 / 20 ранніх контактів за даними камер і 51 / 12 із синхронізацією. Параметри клапанів описано в розділі 12.</p>
+</section>
+<section class="chapter" id="s11">
+<h2><span class="ord">11</span>Хвилі тиску в магістралях</h2>
+<p class="p">Два канали по 105 × 150 мм живлять кожний ряд порівну. Підводи на позначках 9,5, 20 і 30,5 м ділять магістраль на дві ділянки по 10,5 м. Розв’язано одновимірні рівняння Ейлера для повітря методом скінченних об’ємів із потоком HLL <a class="cite" href="#ref-5">[5]</a>. Коефіцієнт тертя Дарсі дорівнює 0,018.</p>
+<p class="p">Для підводів задано сталий повний тиск. Зворотний потік перекрито. Хвиля стискання відбивається від закритої межі, через що після зменшення витрати місцевий тиск може перевищити тиск подачі.</p>
+<figure><div class="plot"><a href="assets/gas-uk.svg"><img alt="Рисунок 5. Верхня й нижня межі надлишкового тиску вздовж активних ділянок. Крок сітки 25 мм, запис щомілісекунди." src="assets/gas-uk.svg" width="1000" height="373"></a></div><figcaption>Рисунок 5. Верхня й нижня межі надлишкового тиску вздовж активних ділянок. Крок сітки 25 мм, запис щомілісекунди.</figcaption></figure>
+<p class="caption">Таблиця 13. Піки надлишкового тиску за вікна 50 мс, бар</p>
+<div class="table-wrap" tabindex="0"><table class="numeric"><colgroup><col style="width:23.529%"><col style="width:26.471%"><col style="width:25.000%"><col style="width:25.000%"></colgroup>
+<thead>
+<tr>
+<th scope="col">Сітка</th>
+<th scope="col">Контроль</th>
+<th scope="col">FULL 138</th>
+<th scope="col">HOLD 898</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">100 мм</th>
+<td>32,127</td>
+<td>34,883</td>
+<td>34,994</td>
+</tr>
+<tr>
+<th scope="row">50 мм</th>
+<td>32,145</td>
+<td>34,967</td>
+<td>35,069</td>
+</tr>
+<tr>
+<th scope="row">25 мм</th>
+<td>32,142</td>
+<td>34,995</td>
+<td>35,085</td>
+</tr>
+<tr>
+<th scope="row">12,5 мм</th>
+<td>32,145</td>
+<td>34,999</td>
+<td>35,097</td>
+</tr>
+</tbody></table></div>
+<p class="p">Усі 2 160 заходів і контрольний приклад перевірено на сітці 100 мм. Понад 33 бар отримано у 410 заходах FULL і 450 HOLD. Для 39 випадків від 34 бар повторили розрахунок найнавантаженішої ділянки на сітці 25 мм. Уточнений пік HOLD 898 на 12,5 мм становить 35,10 бар.</p>
+<p class="p">Команди взято з моделі руху. Розрахункова пропускна здатність забезпечила запитану витрату в усіх основних заходах. Вплив зміни тиску на силу струменя в контур керування не повертався.</p>
+</section>
+<section class="chapter" id="s12">
+<h2><span class="ord">12</span>Вибір часу зміни витрати</h2>
+<p class="p">Хвиля тиску проходить 10,5 м до сусіднього підводу й повертається приблизно за 61 мс. З огляду на цей час перевірили вікно усереднення витрати 60 мс. Початок відкриття зберігається, центр імпульсу зміщується ще на 5 мс. Для кожного заходу заново обчислили рух і команди.</p>
+<div class="math-wrap" tabindex="0"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>τ&#160;=&#160;</mtext><mfrac><mtext>2L</mtext><msqrt><mrow><mtext>γ&#160;R&#160;</mtext><msub><mtext>T</mtext><mtext>0</mtext></msub></mrow></msqrt></mfrac><mtext>&#160;&#160;&#160;≈&#160;&#160;&#160;</mtext><mtext>0,0612</mtext><mtext>&#160;s</mtext></mrow></math><span>(8)</span></div></div>
+<figure><div class="plot"><a href="assets/valves-uk.svg"><img alt="Рисунок 6. HOLD 898. Максимальний тиск уздовж каналів за двох законів відкриття. Сітка 25 мм." src="assets/valves-uk.svg" width="1000" height="318"></a></div><figcaption>Рисунок 6. HOLD 898. Максимальний тиск уздовж каналів за двох законів відкриття. Сітка 25 мм.</figcaption></figure>
+<p class="caption">Таблиця 14. Порівняння за тих самих початкових умов</p>
+<div class="table-wrap" tabindex="0"><table class="numeric"><colgroup><col style="width:59.412%"><col style="width:20.294%"><col style="width:20.294%"></colgroup>
+<thead>
+<tr>
+<th scope="col">Критерій</th>
+<th scope="col">50 мс</th>
+<th scope="col">60 мс</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Контрольний мінімум, мм</th>
+<td>58,90</td>
+<td>58,36</td>
+</tr>
+<tr>
+<th scope="row">Зазор на 0,90 с, мм</th>
+<td>79,58</td>
+<td>78,95</td>
+</tr>
+<tr>
+<th scope="row">Сила в контрольному заході, кН</th>
+<td>48,01</td>
+<td>47,88</td>
+</tr>
+<tr>
+<th scope="row">Пік тиску на обшивці, кПа</th>
+<td>7,552</td>
+<td>7,556</td>
+</tr>
+<tr>
+<th scope="row">Пік у HOLD 898, бар</th>
+<td>35,10</td>
+<td>31,95</td>
+</tr>
+<tr>
+<th scope="row">Ранні контакти, FULL / HOLD</th>
+<td>50 / 12</td>
+<td>51 / 12</td>
+</tr>
+<tr>
+<th scope="row">Стабілізація, FULL / HOLD</th>
+<td>781 / 865</td>
+<td>780 / 866</td>
+</tr>
+</tbody></table></div>
+<p class="p">За 60 мс у 2 160 заходах на сітці 100 мм перевищень 33 бар немає. У FULL з’явився один додатковий ранній контакт. В обох варіантах у сумі стабілізувалися 1 646 заходів. Для першого стендового порівняння обираємо обидва закони відкриття.</p>
+</section>
+<section class="chapter" id="s13">
+<h2><span class="ord">13</span>Переріз і гнізда сопел</h2>
+<p class="p">Перевірили 10 000 поєднань товщин від 8 до 17 мм із кроком 1 мм. Змінювали передню й задню стінки, перегородку та обидві кришки, зберігаючи два проходи 105 × 150 мм. Рамна модель розглядає одночасне навантаження обох каналів і кожного окремо.</p>
+<figure><div class="plot"><a href="assets/section-uk.svg"><img alt="Рисунок 7. Посилений варіант 14/23. Ліворуч переріз між гніздами. Праворуч збільшена схема сопла. Розміри в міліметрах." src="assets/section-uk.svg" width="1000" height="299"></a></div><figcaption>Рисунок 7. Посилений варіант 14/23. Ліворуч переріз між гніздами. Праворуч збільшена схема сопла. Розміри в міліметрах.</figcaption></figure>
+<h3 class="h">Матеріал і критерій порівняння</h3>
+<p class="p">Для сталі Strenx P700 у виконанні P690QH взято мінімальну межу плинності 645 МПа за 100 °C та нижню межу міцності 770 МПа за 20 °C <a class="cite" href="#ref-6">[6]</a>. Проєктний коефіцієнт для швів 0,90. У рамному розрахунку з номінальної товщини віднято 0,8 мм.</p>
+<div class="math-wrap" tabindex="0"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mtext>S</mtext><mtext>ref</mtext></msub><mtext>&#160;=&#160;</mtext><mtext>0,90</mtext><mtext>&#160;min&#160;</mtext><mrow><mo>(</mo><mrow><mfrac><mtext>645</mtext><mtext>2</mtext></mfrac><mtext>,&#160;</mtext><mfrac><mtext>770</mtext><mtext>2,4</mtext></mfrac></mrow><mo>)</mo></mrow><mtext>&#160;=&#160;</mtext><mtext>288,75</mtext><mtext>&#160;MPa</mtext></mrow></math><span>(9)</span></div></div>
+<p class="p">Для зіставлення округлили до 285 МПа в менший бік. Задані 33 і 36 бар є рівнями розрахункової перевірки. Номінальний надлишковий тиск в обох варіантах становить 30 бар.</p>
+<p class="caption">Таблиця 15. Найлегший прямий переріз у заданому переборі</p>
+<div class="table-wrap" tabindex="0"><table class="numeric"><colgroup><col style="width:18.235%"><col style="width:18.824%"><col style="width:21.176%"><col style="width:18.235%"><col style="width:23.529%"></colgroup>
+<thead>
+<tr>
+<th scope="col">Тиск</th>
+<th scope="col">Пройшли</th>
+<th scope="col">Мінімум*</th>
+<th scope="col">Вибір</th>
+<th scope="col">Напруження</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">33 бар</th>
+<td>444</td>
+<td>12,767 мм</td>
+<td>13 мм</td>
+<td>275,4 МПа</td>
+</tr>
+<tr>
+<th scope="row">36 бар</th>
+<td>272</td>
+<td>13,367 мм</td>
+<td>14 мм</td>
+<td>261,3 МПа</td>
+</tr>
+</tbody></table></div>
+<p class="caption">* Мінімум для однакової товщини стінок за неперервної зміни параметра.</p>
+</section>
+<section class="chapter" id="s14">
+<h2><span class="ord">14</span>Маса чотирьох магістралей</h2>
+<p class="p">У чотирьох корпусах завдовжки по 21 м сумарна довжина зон сопел становить 11,5 м. У цих зонах збережено передню стінку 15 мм із місцевим підсиленням 7 або 8 мм. В обох варіантах гільза завтовшки 4 мм утворює заглиблене сопло. Густина сталі в моделі 7 900 кг/м³.</p>
+<div class="math-wrap" tabindex="0"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>m&#160;=&#160;</mtext><msub><mtext>m</mtext><mtext>0</mtext></msub><mtext>&#160;+&#160;</mtext><msub><mtext>m</mtext><mtext>end</mtext></msub><mtext>&#160;−&#160;</mtext><msub><mtext>m</mtext><mtext>cut</mtext></msub><mtext>&#160;+&#160;</mtext><msub><mtext>m</mtext><mtext>liner</mtext></msub><mtext>&#160;+&#160;</mtext><msub><mtext>m</mtext><mtext>collar</mtext></msub></mrow></math><span>(10)</span></div></div>
+<p class="caption">Таблиця 16. Маса по складових, кг. Перше число позначає стінку, друге — зону сопла</p>
+<div class="table-wrap" tabindex="0"><table class="numeric"><colgroup><col style="width:56.471%"><col style="width:21.765%"><col style="width:21.765%"></colgroup>
+<thead>
+<tr>
+<th scope="col">Складова</th>
+<th scope="col">13 / 22</th>
+<th scope="col">14 / 23</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Профіль із виступами кришок</th>
+<td>8 412,79</td>
+<td>9 081,20</td>
+</tr>
+<tr>
+<th scope="row">Торцеві стінки</th>
+<td>31,28</td>
+<td>31,28</td>
+</tr>
+<tr>
+<th scope="row">Метал, видалений під гнізда</th>
+<td>−61,80</td>
+<td>−61,80</td>
+</tr>
+<tr>
+<th scope="row">Сорок гільз</th>
+<td>9,88</td>
+<td>9,88</td>
+</tr>
+<tr>
+<th scope="row">Місцеві підсилення</th>
+<td>64,61</td>
+<td>73,83</td>
+</tr>
+<tr>
+<th scope="row">Чотири корпуси із соплами</th>
+<td>8 456,76</td>
+<td>9 134,40</td>
+</tr>
+<tr>
+<th scope="row">Плоскі затвори окремо</th>
+<td>32,35</td>
+<td>32,35</td>
+</tr>
+<tr>
+<th scope="row">Разом із плоскими затворами</th>
+<td>8 489,11</td>
+<td>9 166,75</td>
+</tr>
+</tbody></table></div>
+<h3 class="h">Що дає зміна часу відкриття</h3>
+<p class="p">Легший варіант 13/22 розглядаємо за обмеження піків до 33 бар. За переходу від 14/23 до 13/22 маса чотирьох корпусів зменшується на 677,64 кг. За однакових гнізд 22 мм зменшення стінки з 15 до 13 мм дає 1 342,13 кг економії.</p>
+<p class="p">Для порівняння за 36 бар обираємо варіант 14/23. За цього перепаду оцінка в ослабленому перерізі 14/22 становить 289,1 МПа. Додатковий міліметр підсилення зменшує її до 266,7 МПа. Порівняно зі стінкою 15 мм за тих самих гнізд 23 мм економимо 673,72 кг.</p>
+<p class="caption">До маси повної системи окремо входять балони, повітря, редуктори, підводи, приводи, кріплення й захист.</p>
+</section>
+<section class="chapter" id="s15">
+<h2><span class="ord">15</span>Перевірка гнізд сопел</h2>
+<p class="p">Для обох варіантів побудовано просторові моделі всіх 40 гнізд з індивідуальними нахилами. Застосовано восьмивузлові об’ємні елементи, лінійну пружність, модуль Юнга 205 ГПа та коефіцієнт Пуассона 0,30. Реакцію закритого затвора розподілено по кільцевому уступу.</p>
+<h3 class="h">Вплив сітки</h3>
+<p class="p">До 61 розрахунку попередньої конфігурації додано 120. Для п’яти позицій уточнили сітку та змінили умови закріплення. Нижче наведено гніздо 111 з урахуванням згину кришок. P99,9 — напруження за Мізесом, нижче якого перебуває 99,9 % об’єму матеріалу.</p>
+<p class="caption">Таблиця 17. Номінальна геометрія гнізда 111. Напруження в МПа</p>
+<div class="table-wrap" tabindex="0"><table class="numeric"><colgroup><col style="width:18.235%"><col style="width:21.176%"><col style="width:18.235%"><col style="width:20.588%"><col style="width:21.765%"></colgroup>
+<thead>
+<tr>
+<th scope="col">Варіант</th>
+<th scope="col">Елементи</th>
+<th scope="col">P99,9</th>
+<th scope="col">Максимум</th>
+<th scope="col">Прогин, мм</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">13 / 22</th>
+<td>3 328</td>
+<td>116,4</td>
+<td>152,1</td>
+<td>0,161</td>
+</tr>
+<tr>
+<th scope="row">13 / 22</th>
+<td>5 850</td>
+<td>122,3</td>
+<td>177,7</td>
+<td>0,174</td>
+</tr>
+<tr>
+<th scope="row">13 / 22</th>
+<td>10 080</td>
+<td>125,8</td>
+<td>197,0</td>
+<td>0,183</td>
+</tr>
+<tr>
+<th scope="row">14 / 23</th>
+<td>3 328</td>
+<td>116,6</td>
+<td>156,3</td>
+<td>0,157</td>
+</tr>
+<tr>
+<th scope="row">14 / 23</th>
+<td>5 850</td>
+<td>121,2</td>
+<td>182,4</td>
+<td>0,169</td>
+</tr>
+<tr>
+<th scope="row">14 / 23</th>
+<td>10 080</td>
+<td>124,3</td>
+<td>202,7</td>
+<td>0,179</td>
+</tr>
+</tbody></table></div>
+<p class="p">У варіантах 13/22 та 14/23 прикладено відповідно 33 і 36 бар. Локальний максимум біля гострої кромки зростає з ущільненням сітки. Окремо перевіряємо радіус переходу, перетинку біля гнізда та жорсткість шва. Мінімальна геометрична перетинка має відповідно 3,86 і 3,02 мм.</p>
+<h3 class="h">Умови закріплення</h3>
+<p class="p">У базовій сітці 13/22 для гнізда 111 жорстке закріплення дає 116,8 МПа, модель із податливими краями без моменту від кришок — 234,1 МПа. Для шарнірного краю оцінка перевищує 285 МПа. Вузол передавання моменту визначає застосовність обох рішень.</p>
+<p class="caption">Розрахунок перерізу є порівняльним. Робочий тиск, циклічна міцність і захист від перевищення тиску потребують перевірки за нормами для обраного обладнання <a class="cite" href="#ref-7">[7]</a>.</p>
+</section>
+<section class="chapter" id="s16">
+<h2><span class="ord">16</span>Чутливість до умов подачі</h2>
+<p class="p">Для контрольного заходу, FULL 19, FULL 138 і HOLD 898 повторили розрахунок магістралей за 11 поєднань параметрів. Команди для вікна 60 мс залишалися незмінними. Змінювали розподіл між каналами, час відгуку, температуру повітря й коефіцієнт тертя.</p>
+<p class="caption">Таблиця 18. HOLD 898. Тиск у каналах на сітці 25 мм за коефіцієнта Дарсі 0,018</p>
+<div class="table-wrap" tabindex="0"><table class="numeric"><colgroup><col style="width:18.529%"><col style="width:21.471%"><col style="width:19.118%"><col style="width:19.706%"><col style="width:21.176%"></colgroup>
+<thead>
+<tr>
+<th scope="col">Вікно, мс</th>
+<th scope="col">Частки, %</th>
+<th scope="col">Газ, К</th>
+<th scope="col">Мін., бар</th>
+<th scope="col">Макс., бар</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">60</th>
+<td>50 / 50</td>
+<td>293,15</td>
+<td>28,11</td>
+<td>31,94</td>
+</tr>
+<tr>
+<th scope="row">60</th>
+<td>60 / 40</td>
+<td>293,15</td>
+<td>27,68</td>
+<td>32,34</td>
+</tr>
+<tr>
+<th scope="row">60</th>
+<td>75 / 25</td>
+<td>293,15</td>
+<td>27,01</td>
+<td>32,97</td>
+</tr>
+<tr>
+<th scope="row">60</th>
+<td>100 / 0</td>
+<td>293,15</td>
+<td>25,83</td>
+<td>34,15</td>
+</tr>
+<tr>
+<th scope="row">55</th>
+<td>50 / 50</td>
+<td>293,15</td>
+<td>27,20</td>
+<td>33,52</td>
+</tr>
+<tr>
+<th scope="row">65</th>
+<td>50 / 50</td>
+<td>293,15</td>
+<td>27,96</td>
+<td>31,74</td>
+</tr>
+<tr>
+<th scope="row">60</th>
+<td>50 / 50</td>
+<td>273,15</td>
+<td>27,95</td>
+<td>32,35</td>
+</tr>
+<tr>
+<th scope="row">60</th>
+<td>50 / 50</td>
+<td>313,15</td>
+<td>28,04</td>
+<td>31,59</td>
+</tr>
+</tbody></table></div>
+<p class="p">За розподілу 75/25 до рівня перевірки 33 бар залишається лише 0,03 бар. За подачі через один канал пік досягає 34,15 бар. Ці значення характеризують чутливість магістралі за фіксованої потреби в повітрі.</p>
+<h3 class="h">Спільна зміна параметрів</h3>
+<p class="p">Для HOLD 898 за розподілів 50/50 та 60/40 і температур 273,15–313,15 К уточнені піки за номінальних вікон 50 і 60 мс становлять відповідно 36,39 та 32,83 бар. Якщо час відгуку змінити на ±5 мс, найвищі значення серед перевірених поєднань зростають до 38,20 і 34,51 бар.</p>
+<h3 class="h">Умова вибору</h3>
+<p class="p">За 273,15 К, розподілу 60/40 і відгуку 55 мс пік 34,51 бар перевищує межу 34,15 бар для стінки 13 мм за рамною моделлю. Для стенда обираємо вікно 60 мс і переріз 14/23, перевірений за 36 бар. За результатами вимірювань повторимо оцінку стінок, гнізд та затворів.</p>
+</section>
+<section class="chapter" id="s17">
+<h2><span class="ord">17</span>Відтворюваність і перевірка моделі</h2>
+<p class="p">Для кожної серії збережено початкові умови, команди, витрати та перші події. Незалежне обчислення відстані за координатами корпусу й перевірка балансу реакцій охоплюють кожний крок контрольного заходу. Окремо оцінено вплив кроку інтегрування і сітки <a class="cite" href="#ref-8">[8]</a>.</p>
+<p class="caption">Таблиця 19. Контрольний захід із MAS. Базове вікно 50 мс</p>
+<div class="table-wrap" tabindex="0"><table class="numeric"><colgroup><col style="width:17.647%"><col style="width:30.588%"><col style="width:23.529%"><col style="width:28.235%"></colgroup>
+<thead>
+<tr>
+<th scope="col">Крок, мс</th>
+<th scope="col">Зазор на 0,90 с, мм</th>
+<th scope="col">На 1,10 с, мм</th>
+<th scope="col">Друга опора, с</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">2,00</th>
+<td>79,585</td>
+<td>84,473</td>
+<td>1,21800</td>
+</tr>
+<tr>
+<th scope="row">1,00</th>
+<td>79,585</td>
+<td>84,450</td>
+<td>1,21800</td>
+</tr>
+<tr>
+<th scope="row">0,50</th>
+<td>79,585</td>
+<td>84,461</td>
+<td>1,21750</td>
+</tr>
+<tr>
+<th scope="row">0,25</th>
+<td>79,585</td>
+<td>84,467</td>
+<td>1,21725</td>
+</tr>
+</tbody></table></div>
+<p class="p">У HOLD 898 за переходу від сітки 25 до 12,5 мм пік змінився на 0,012 бар для вікна 50 мс і на 0,006 бар для 60 мс. Ці різниці характеризують дискретизацію. Похибку моделі щодо реального корабля визначать вимірювання.</p>
+<h3 class="h">Перехід до стенда</h3>
+<p class="p">На одній часовій шкалі записати команду, витрату в обох каналах, тиск біля сопла, поле тиску на плитках, силу й момент. На рухомій секції виміряти жорсткість, демпфування, тертя та хід кожної рейки. Після уточнення моделі повторити обидві серії за тими самими умовами.</p>
+<h3 class="h">Джерела й вихідні дані</h3>
+<ol class="refs">
+<li id="ref-1"><span>[1]</span><div>Team Korolev · <a href="https://github.com/romanko/starship-tower-jets/tree/a8a76259b6ba8248e898c8eaa9c14bbfad967047/study/v3.4">MAS v3.4 · R7 · a8a7625</a></div></li>
+<li id="ref-2"><span>[2]</span><div>SpaceX · <a href="https://www.spacex.com/launches/starship-flight-5">Starship Flight 5 · Super Heavy</a></div></li>
+<li id="ref-3"><span>[3]</span><div>NASA Glenn · <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/mass-flow-rate-equations/">Mass Flow Rate Equations</a></div></li>
+<li id="ref-4"><span>[4]</span><div>NASA Glenn · <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/thrust-equations-summary/">Thrust Equations Summary</a></div></li>
+<li id="ref-5"><span>[5]</span><div>Clawpack · <a href="https://www.clawpack.org/riemann_book/html/Euler_approximate.html">Approximate solvers for the Euler equations</a></div></li>
+<li id="ref-6"><span>[6]</span><div>SSAB · <a href="https://www.ssab.com/en/brands-and-products/strenx/product-offer/700/p700">Strenx® P700 · P690QH · EN 10028-6</a></div></li>
+<li id="ref-7"><span>[7]</span><div>ASME · <a href="https://www.asme.org/codes-standards/find-codes-standards/bpvc-viii-1-bpvc-section-viii-rules-construction-pressure-vessels-division-1">BPVC Section VIII, Division 1</a></div></li>
+<li id="ref-8"><span>[8]</span><div>NASA · <a href="https://standards.nasa.gov/standard/NASA/NASA-STD-7009">NASA-STD-7009B · Standard for Models and Simulations</a></div></li>
+</ol>
+</section>
+<section class="chapter" id="s18">
+<h2><span class="ord">18</span>Конфігурація для першого стенда</h2>
+<p class="intro">MAS v3.7   /   Конструкція й послідовність перевірки</p>
+<p class="p">Для першого стенда обираємо вікно зміни витрати 60 мс. Воно знижує пік у режимі HOLD 898 з 35,10 до 31,95 бар за номінальних умов. Розділи 6–10 описують базову серію 50 мс. Порівняння обох варіантів наведено в розділі 12.</p>
+<p class="caption">Таблиця 20. Параметри стендового варіанта</p>
+<div class="table-wrap" tabindex="0"><table class="facts"><colgroup><col style="width:27.353%"><col style="width:72.647%"></colgroup>
+<thead>
+<tr>
+<th scope="col">Вузол</th>
+<th scope="col">Обрана конфігурація</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Магістралі</th>
+<td>4 × 21 м, переріз 252 × 178 мм, два канали по 105 × 150 мм</td>
+</tr>
+<tr>
+<th scope="row">Стінка й гніздо</th>
+<td>14 мм на прямій ділянці, 23 мм у зоні гнізда</td>
+</tr>
+<tr>
+<th scope="row">Сопла</th>
+<td>40 шт. Критичний діаметр 81,5 мм, вихідний 94 мм</td>
+</tr>
+<tr>
+<th scope="row">Орієнтація</th>
+<td>15°, 25° і 40° у поперечному перерізі. Просторові осі задано окремо для кожного сопла.</td>
+</tr>
+<tr>
+<th scope="row">Подача</th>
+<td>300 бар у балонах на початку, 30 бар надлишкового тиску на вході магістралі</td>
+</tr>
+<tr>
+<th scope="row">Керування</th>
+<td>50 вимірювань за секунду. Команда кожні 40 мс, до 8 сопел за команду, до 4 на магістраль.</td>
+</tr>
+<tr>
+<th scope="row">Контрольний захід</th>
+<td>146,72 кг повітря. Подача припиняється на 0,800 с, за 106 мс до дотику першої опори.</td>
+</tr>
+</tbody></table></div>
+<h3 class="h">01   Плитки та стики</h3>
+<p class="p">На одній часовій шкалі записати команду, тиск у каналах, витрату й тиск на поверхні. Зіставити карту тиску з розташуванням стиків. Після серії імпульсів оглянути краї плиток і кріплення. Допустиме навантаження узгодити з розробником теплозахисту.</p>
+<h3 class="h">02   Магістраль і затвори</h3>
+<p class="p">На повній довжині виміряти затримку від команди до появи сили та піки під час перемикання. Порівняти вікна 50 і 60 мс. Окремо випробувати захисні затвори за впливу прямих і відбитих потоків під час старту.</p>
+<h3 class="h">03   Рухома секція</h3>
+<p class="p">Повторити той самий порив із корекцією й без неї. Виміряти найменший зазор з обох боків і хід рейок до стабілізації. Окремо відтворити випадки, коли корекція усуває ранній контакт, але рейка вичерпує хід.</p>
+<p class="caption">Контрольні значення взято з розрахунків v3.6. Геометрія вежі та фрагмента Starship на загальному вигляді умовна. Компонування потребує звірки з монтажними розмірами SpaceX.</p>
+</section>
+<section class="chapter" id="s19">
+<h2><span class="ord">19</span>Порівняння режимів</h2>
+<p class="intro">Контрольний захід і дві серії парних випробувань у моделі</p>
+<p class="caption">Таблиця 21. Контрольний захід за двох вікон усереднення витрати</p>
+<div class="table-wrap" tabindex="0"><table class="numeric"><colgroup><col style="width:55.294%"><col style="width:22.353%"><col style="width:22.353%"></colgroup>
+<thead>
+<tr>
+<th scope="col">Величина</th>
+<th scope="col">Базове · 50 мс</th>
+<th scope="col">Варіант · 60 мс</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Мінімальний зазор</th>
+<td>58,90 мм</td>
+<td>58,36 мм</td>
+</tr>
+<tr>
+<th scope="row">Зазор у момент контакту без MAS</th>
+<td>79,58 мм</td>
+<td>78,95 мм</td>
+</tr>
+<tr>
+<th scope="row">Пікова поперечна сила на кораблі</th>
+<td>48,01 кН</td>
+<td>47,88 кН</td>
+</tr>
+<tr>
+<th scope="row">Пік тиску струменів на обшивці</th>
+<td>7,55 кПа</td>
+<td>7,56 кПа</td>
+</tr>
+<tr>
+<th scope="row">Витрата повітря з чотирьох модулів</th>
+<td>146,40 кг</td>
+<td>146,72 кг</td>
+</tr>
+<tr>
+<th scope="row">Кінець подачі повітря</th>
+<td>0,790 с</td>
+<td>0,800 с</td>
+</tr>
+<tr>
+<th scope="row">Перший дотик штатної опори</th>
+<td>0,906 с</td>
+<td>0,906 с</td>
+</tr>
+</tbody></table></div>
+<h3 class="h">Як читати результати</h3>
+<p class="p">Без корекції перший контакт обшивки з балкою припадає на 0,900 с. Обидва режими порівнюємо в ту саму мить. Мінімальний зазор кожного заходу шукаємо окремо на всій траєкторії.</p>
+<p class="caption">Таблиця 22. Класифікація результатів для вікна 60 мс. У кожному рядку 1 080 заходів.</p>
+<div class="table-wrap" tabindex="0"><table class="numeric"><colgroup><col style="width:20.588%"><col style="width:13.529%"><col style="width:15.588%"><col style="width:13.824%"><col style="width:17.647%"><col style="width:18.824%"></colgroup>
+<thead>
+<tr>
+<th scope="col">Серія</th>
+<th scope="col">Ранній контакт</th>
+<th scope="col">Хід вичерпано</th>
+<th scope="col">Пізній контакт</th>
+<th scope="col">Без стабілізації</th>
+<th scope="col">Стабілізація</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">FULL без MAS</th>
+<td>202</td>
+<td>152</td>
+<td>46</td>
+<td>18</td>
+<td>662</td>
+</tr>
+<tr>
+<th scope="row">FULL з MAS</th>
+<td>51</td>
+<td>173</td>
+<td>38</td>
+<td>38</td>
+<td>780</td>
+</tr>
+<tr>
+<th scope="row">HOLD без MAS</th>
+<td>99</td>
+<td>175</td>
+<td>27</td>
+<td>29</td>
+<td>750</td>
+</tr>
+<tr>
+<th scope="row">HOLD з MAS</th>
+<td>12</td>
+<td>164</td>
+<td>11</td>
+<td>27</td>
+<td>866</td>
+</tr>
+</tbody></table></div>
+<h3 class="h">Чому оцінюємо весь маневр</h3>
+<p class="p">В основній серії ранніх контактів стало на 151 менше, а стабілізованих заходів на 118 більше. Частина заходів завершується в іншій категорії. Вичерпання ходу рейки означає досягнення межі моделі. Зміна кількості подій у групі не визначає переходів окремих пар між категоріями.</p>
+<p class="caption">Джерела в архіві розрахунків — tuning/motion-60.csv, tuning/camera60-summary.csv та dynamics/motion-off.csv. Визначення категорій наведено в розділах 8 і 9.</p>
+</section><div class="back"><a href="#s01">↑ До початку</a><a href="https://romanko.github.io/">Команда Корольова  ↗</a></div></main></div><script type="application/json" id="readings">{"on":[[103.480769,0.0,0.0],[103.184684,0.0,0.0],[102.888735,0.0,0.0],[102.592925,0.0,0.0],[102.297254,0.0,0.0],[102.001724,0.0,0.0],[101.706337,0.0,0.0],[101.411092,0.0,0.0],[101.115993,0.0,0.0],[100.821039,0.0,0.0],[100.526232,0.0,0.0],[100.231574,0.0,0.0],[99.937065,0.0,0.0],[99.642708,0.0,0.0],[99.348503,0.0,0.0],[99.054451,0.0,0.0],[98.760555,0.0,0.0],[98.466815,0.0,0.0],[98.173233,0.0,0.0],[97.879809,0.0,0.0],[97.586546,0.0,0.0],[97.293445,0.0,0.0],[97.000506,0.0,0.0],[96.707733,0.0,0.0],[96.415125,0.0,0.0],[96.122684,0.0,0.0],[95.830412,0.0,0.0],[95.53831,0.0,0.0],[95.24638,0.0,0.0],[94.954623,0.0,0.0],[94.663039,0.0,0.0],[94.371644,0.0,0.0],[94.080475,0.0,0.0],[93.789581,0.0,0.0],[93.499013,0.0,0.0],[93.208821,0.0,0.0],[92.919055,0.0,0.0],[92.629764,0.0,0.0],[92.341,0.0,0.0],[92.052811,0.0,0.0],[91.765247,0.0,0.0],[91.478359,0.0,0.0],[91.192197,0.0,0.0],[90.90681,0.0,0.0],[90.622248,0.0,0.0],[90.338561,0.0,0.0],[90.055799,0.0,0.0],[89.774012,0.0,0.0],[89.493249,0.0,0.0],[89.21356,0.0,0.0],[88.934995,0.0,0.0],[88.657602,0.0,0.0],[88.381433,0.0,0.0],[88.106536,0.0,0.0],[87.832959,0.0,0.0],[87.560752,0.0,0.0],[87.289952,0.0,0.0],[87.020573,0.0,0.0],[86.752613,0.0,0.0],[86.486075,0.0,0.0],[86.220957,0.0,0.0],[85.957262,0.0,0.0],[85.694989,0.0,0.0],[85.434139,0.0,0.0],[85.174712,0.0,0.0],[84.916708,0.0,0.0],[84.660127,0.0,0.0],[84.404971,0.0,0.0],[84.15124,0.0,0.0],[83.898932,0.0,0.0],[83.648049,0.0,0.0],[83.398591,0.0,0.0],[83.150558,0.0,0.0],[82.903952,0.0,0.0],[82.658771,0.0,0.0],[82.415016,0.0,0.0],[82.172577,0.0,0.0],[81.931343,0.0,0.0],[81.691315,0.0,0.0],[81.452493,0.0,0.0],[81.214878,0.0,0.0],[80.97847,0.0,0.0],[80.743271,0.0,0.0],[80.509281,0.0,0.0],[80.276502,0.0,0.0],[80.044932,0.0,0.0],[79.814573,0.0,0.0],[79.585428,0.0,0.0],[79.357496,0.0,0.0],[79.130777,0.0,0.0],[78.905272,0.0,0.0],[78.680982,0.0,0.0],[78.457909,0.0,0.0],[78.236053,0.0,0.0],[78.015413,0.0,0.0],[77.79599,0.0,0.0],[77.577785,0.0,0.0],[77.360798,0.0,0.0],[77.145031,0.0,0.0],[76.930481,0.0,0.0],[76.71715,0.0,0.0],[76.505038,0.0,0.0],[76.294147,0.0,0.0],[76.084475,0.0,0.0],[75.876023,0.0,0.0],[75.668791,0.0,0.0],[75.46278,0.0,0.0],[75.25799,0.0,0.0],[75.054422,0.0,0.0],[74.852075,0.0,0.0],[74.65095,0.0,0.0],[74.451047,0.0,0.0],[74.252367,0.0,0.0],[74.054912,0.0,0.0],[73.858679,0.0,0.0],[73.663669,0.0,0.0],[73.469884,0.0,0.0],[73.277325,0.0,0.0],[73.085992,0.0,0.0],[72.895886,0.0,0.0],[72.707005,0.0,0.0],[72.519353,0.0,0.0],[72.332931,0.0,0.0],[72.147739,0.0,0.0],[71.963776,0.0,0.0],[71.781044,0.0,0.0],[71.599544,0.0,0.0],[71.419278,0.0,0.0],[71.240247,0.0,0.0],[71.062449,0.0,0.0],[70.885885,0.0,0.0],[70.710558,0.0,0.0],[70.536469,0.0,0.0],[70.363618,0.0,0.0],[70.192006,0.0,0.0],[70.021632,0.0,0.0],[69.852499,0.0,0.0],[69.684609,0.0,0.0],[69.517962,0.0,0.0],[69.352557,0.0,0.0],[69.188396,0.0,0.0],[69.02548,0.0,0.0],[68.863811,0.0,0.0],[68.70339,0.0,0.0],[68.544217,0.0,0.0],[68.386291,0.0,0.0],[68.229615,0.0,0.0],[68.074192,0.0,0.0],[67.920022,0.0,0.0],[67.767104,0.0,0.0],[67.615439,0.0,0.0],[67.465029,0.0,0.0],[67.315877,0.0,0.0],[67.167983,0.0,0.0],[67.021348,0.0,0.0],[66.875972,0.0,0.0],[66.731858,0.0,0.0],[66.589009,0.0,0.0],[66.447424,0.0,0.0],[66.307105,0.0,0.0],[66.168052,0.0,0.0],[66.030268,0.0,0.0],[65.893756,0.0,0.0],[65.758515,0.0,0.0],[65.624547,0.0,0.0],[65.491852,0.0,0.0],[65.360433,0.0,0.0],[65.230292,0.0,0.0],[65.101431,0.0,0.0],[64.97385,0.0,0.0],[64.847549,0.0,0.0],[64.722531,0.0,0.0],[64.598799,0.0,0.0],[64.476353,0.0,0.0],[64.355193,0.0,0.0],[64.23532,0.0,0.0],[64.116737,0.0,0.0],[63.999445,0.0,0.0],[63.883445,0.0,0.0],[63.768737,0.0,0.0],[63.655321,0.0,0.0],[63.543199,0.0,0.0],[63.432374,0.0,0.0],[63.322846,0.0,0.0],[63.214615,0.0,0.0],[63.107681,0.0,0.0],[63.002047,0.0,0.0],[62.897715,0.0,0.0],[62.794685,0.0,0.0],[62.692958,0.0,0.0],[62.592533,0.0,0.0],[62.493413,0.0,0.0],[62.395602,0.0,0.0],[62.299099,0.0,0.0],[62.203905,0.0,0.0],[62.110019,0.0,0.0],[62.017446,0.0,0.0],[61.926188,0.0,0.0],[61.836247,0.0,0.0],[61.747623,0.0,0.0],[61.660315,0.0,0.0],[61.574328,0.0,0.0],[61.489666,0.0,0.0],[61.406329,0.0,0.0],[61.324317,0.0,0.0],[61.243631,0.0,0.0],[61.164274,0.0,0.0],[61.086251,0.0,0.0],[61.009561,0.0,0.0],[60.934206,0.0,0.0],[60.860186,0.0,0.0],[60.787504,0.0,0.0],[60.716165,0.0,0.0],[60.646168,0.0,0.0],[60.577515,0.0,0.0],[60.510206,0.0,0.0],[60.444245,0.0,0.0],[60.379635,0.0,0.0],[60.316377,0.0,0.0],[60.254471,0.0,0.0],[60.193917,0.0,0.0],[60.13472,0.0,0.0],[60.076882,0.0,0.0],[60.020404,0.0,0.0],[59.965286,0.0,0.0],[59.911529,0.0,0.0],[59.859136,0.0,0.0],[59.808111,0.0,0.0],[59.758455,0.0,0.0],[59.710167,0.0,0.0],[59.663249,0.0,0.0],[59.617703,0.0,0.0],[59.573534,0.0,0.0],[59.530742,0.0,0.0],[59.489327,0.0,0.0],[59.449288,0.0,0.0],[59.41063,0.0,0.0],[59.373356,0.0,0.0],[59.337467,0.0,0.0],[59.302962,0.0,0.0],[59.269841,0.0,0.0],[59.238109,0.0,0.0],[59.207769,0.0,0.0],[59.178822,0.0,0.0],[59.151266,0.0,0.0],[59.125104,0.0,0.0],[59.100337,0.0,0.0],[59.076971,0.0,0.0],[59.055006,0.0,0.0],[59.034441,0.0,0.0],[59.015277,0.0,0.0],[58.997518,0.0,0.0],[58.981172,0.0,0.0],[58.966239,0.0,0.0],[58.952725,0.0,0.0],[58.94063,0.0,0.0],[58.929964,0.0,0.0],[58.920733,0.0,0.0],[58.91294,0.0,0.0],[58.906588,0.0,0.0],[58.901681,0.0,0.0],[58.89822,0.0,0.0],[58.896207,0.0,0.0],[58.895643,0.0,0.0],[58.896533,0.0,0.0],[58.898879,0.0,0.0],[58.902689,0.0,0.0],[58.907972,0.0,0.0],[58.914729,0.0,0.0],[58.922965,0.0,0.0],[58.932682,0.0,0.0],[58.943889,0.0,0.0],[58.956593,0.0,0.0],[58.970798,0.0,0.0],[58.986507,0.0,0.0],[59.003724,0.0,0.0],[59.022457,0.0,0.0],[59.04271,0.0,0.0],[59.064486,0.0,0.0],[59.087784,0.0,0.0],[59.112604,0.0,0.0],[59.138892,0.0,0.0],[59.166595,0.0,0.0],[59.195711,0.0,0.0],[59.22624,0.0,0.0],[59.258182,0.0,0.0],[59.291543,0.0,0.0],[59.326327,0.0,0.0],[59.362534,0.0,0.0],[59.400164,0.0,0.0],[59.439217,0.0,0.0],[59.479697,0.0,0.0],[59.521611,0.0,0.0],[59.564956,0.0,0.0],[59.609734,0.0,0.0],[59.655943,0.0,0.0],[59.703589,0.0,0.0],[59.752676,0.0,0.0],[59.803204,0.0,0.0],[59.855171,0.0,0.0],[59.908578,0.0,0.0],[59.963375,0.0,0.0],[60.019511,0.0,0.0],[60.076984,0.0,0.0],[60.135795,0.0,0.0],[60.195942,0.0,0.0],[60.257429,0.0,0.0],[60.32026,0.0,0.0],[60.384436,0.0,0.0],[60.449953,0.0,0.0],[60.516812,0.0,0.0],[60.585017,0.0,0.0],[60.654571,0.0,0.0],[60.725475,0.0,0.0],[60.797727,0.0,0.0],[60.871325,0.0,0.0],[60.946275,0.0,0.0],[61.02258,0.0,0.0],[61.10024,0.0,0.0],[61.179255,0.0,0.0],[61.259622,0.0,0.0],[61.341299,0.0,0.0],[61.424239,0.0,0.0],[61.508442,0.0,0.0],[61.593906,0.0,0.0],[61.680631,0.0,0.0],[61.768619,0.0,0.0],[61.857877,0.0,0.0],[61.948401,0.0,0.0],[62.040192,0.0,0.0],[62.133248,0.0,0.0],[62.227572,0.0,0.0],[62.32317,0.0,0.0],[62.420039,0.0,0.0],[62.51818,0.0,0.0],[62.617591,0.0,0.0],[62.718277,0.0,0.0],[62.820241,0.0,0.0],[62.923483,0.0,0.0],[63.028002,0.0,0.0],[63.133796,0.0,0.0],[63.240826,0.0,0.0],[63.349054,0.0,0.0],[63.458476,0.0,0.0],[63.569093,0.0,0.0],[63.680902,0.0,0.0],[63.793907,0.0,0.0],[63.908113,0.0,0.0],[64.023517,0.0,0.0],[64.140119,0.0,0.0],[64.257918,0.0,0.0],[64.376912,0.0,0.0],[64.497092,0.0,0.0],[64.618441,0.0,0.0],[64.740939,0.0,0.0],[64.864569,0.0,0.0],[64.989316,0.0,0.0],[65.115169,0.0,0.0],[65.242108,0.0,0.0],[65.370115,0.0,0.0],[65.499171,0.0,0.0],[65.629227,0.0,0.0],[65.760231,0.0,0.0],[65.892165,0.0,0.0],[66.025011,0.0,0.0],[66.15875,0.0,0.0],[66.293369,0.0,0.0],[66.428855,0.0,0.0],[66.565189,0.0,0.0],[66.702353,0.0,0.0],[66.84033,0.0,0.0],[66.979101,0.0,0.0],[67.118641,0.0,0.0],[67.258917,0.0,0.0],[67.399893,0.0,0.0],[67.541534,0.0,0.0],[67.683815,0.0,0.0],[67.826721,0.0,0.0],[67.970233,0.0,0.0],[68.114333,0.0,0.0],[68.259003,0.0,0.0],[68.404225,0.0,0.0],[68.54998,0.0,0.0],[68.696249,0.0,0.0],[68.843015,0.0,0.0],[68.990261,0.0,0.0],[69.137973,0.0,0.0],[69.286139,0.0,0.0],[69.434742,0.0,0.0],[69.583763,0.0,0.0],[69.733186,0.0,0.0],[69.882996,0.0,0.0],[70.033183,0.0,0.0],[70.183728,0.0,0.0],[70.334614,0.0,0.0],[70.485823,0.0,0.0],[70.637346,0.0,0.0],[70.789183,0.0,0.0],[70.941334,0.0,0.0],[71.093798,0.0,0.0],[71.246572,0.0,0.0],[71.399774,0.0,0.0],[71.553518,0.0,0.0],[71.707803,0.0,0.0],[71.862629,0.0,0.0],[72.017994,0.0,0.0],[72.173903,0.0,0.0],[72.330358,0.0,0.0],[72.48736,0.0,0.0],[72.644907,0.0,0.0],[72.802998,0.0,0.0],[72.961637,0.0,0.0],[73.120827,0.0,0.0],[73.280569,0.0,0.0],[73.440859,0.0,0.0],[73.601699,0.0,0.0],[73.76309,0.0,0.0],[73.925038,0.0,0.0],[74.087541,0.0,0.0],[74.250598,0.0,0.0],[74.414207,0.0,0.0],[74.578373,0.0,0.0],[74.743099,0.0,0.0],[74.908385,0.0,0.0],[75.074228,0.0,0.0],[75.240628,0.0,0.0],[75.407589,0.0,0.0],[75.575114,0.0,0.0],[75.743201,0.0,0.0],[75.911851,0.0,0.0],[76.081062,0.0,0.0],[76.250836,0.0,0.0],[76.421179,0.0,0.0],[76.592088,0.0,0.0],[76.763563,0.0,0.0],[76.935602,0.0,0.0],[77.108209,0.0,0.0],[77.281387,0.0,0.0],[77.455135,0.0,0.0],[77.629453,0.0,0.0],[77.804338,0.0,0.0],[77.979794,0.0,0.0],[78.155825,0.0,0.0],[78.332429,0.0,0.0],[78.509606,0.0,0.0],[78.687353,0.0,0.0],[78.865675,0.0,0.0],[79.044574,0.0,0.0],[79.22405,0.0,0.0],[79.404101,0.0,0.0],[79.584726,0.0,0.0],[79.765928,0.0,0.0],[79.947711,0.0,0.0],[80.130073,167.981621,0.0],[80.311927,518.019417,0.0],[80.489922,862.802624,0.0],[80.659566,1198.103855,0.0],[80.816467,1519.933424,0.0],[80.957542,1825.00416,0.0],[81.081713,2110.568215,0.0],[81.189266,2211.675256,0.0],[81.282076,2189.288443,0.0],[81.363061,2168.467384,0.0],[81.434818,2149.0658,0.0],[81.499287,2130.974851,0.0],[81.55793,2114.112582,0.0],[81.611859,2098.416457,0.0],[81.661926,2083.837888,0.0],[81.708786,2070.338825,0.0],[81.752953,2057.888773,0.0],[81.794832,2046.462803,0.0],[81.83475,2036.040098,0.0],[81.872972,2026.60278,0.0],[81.909716,2018.135407,0.0],[81.945164,2010.624227,0.0],[81.979471,2004.05676,0.0],[82.012774,1998.421471,0.0],[82.045193,1993.707467,0.0],[82.076835,1989.904501,0.0],[82.107796,1987.002732,0.0],[82.138166,1984.992626,0.0],[82.168061,1984.08135,0.0],[82.197579,1984.019828,0.0],[82.226771,1984.800433,0.0],[82.25569,1986.415379,0.0],[82.284394,1988.856767,0.0],[82.312938,1992.116603,0.0],[82.341381,1996.186802,0.0],[82.36978,2001.059263,0.0],[82.398193,2006.725847,0.0],[82.426678,2013.178389,0.0],[82.455293,2020.408703,0.0],[82.484095,2028.408585,0.0],[82.513141,2037.169839,0.0],[82.542474,2046.19085,0.0],[82.572111,2054.975364,0.0],[82.602052,2063.525977,0.0],[82.632296,2071.845404,0.0],[82.66284,2079.936449,0.0],[82.693677,2087.801982,0.0],[82.724801,2095.444924,0.0],[82.756203,2102.868227,0.0],[82.787877,2110.074864,0.0],[82.819813,2117.067825,0.0],[82.852002,2123.850102,0.0],[82.884434,2130.424687,0.0],[82.917102,2136.794568,0.0],[82.949994,2142.962725,0.0],[82.983103,2148.932125,0.0],[83.016418,2154.705722,0.0],[83.049932,2160.286454,0.0],[83.083635,2165.677244,0.0],[83.117518,2170.880993,0.0],[83.151573,2175.900586,0.0],[83.185792,2180.738887,0.0],[83.220166,2185.39874,0.0],[83.254688,2189.882967,0.0],[83.28935,2194.194371,0.0],[83.324145,2198.335729,0.0],[83.359065,2202.309801,0.0],[83.394103,2206.11932,0.0],[83.429252,2209.767,0.0],[83.464507,2213.255531,0.0],[83.499859,2216.58758,0.0],[83.535304,2219.765792,0.0],[83.570835,2222.792787,0.0],[83.606446,2225.671165,0.0],[83.642132,2228.403499,0.0],[83.677888,2230.992341,0.0],[83.713707,2233.440221,0.0],[83.749586,2235.749641,0.0],[83.785518,2237.923085,0.0],[83.821501,2239.963009,0.0],[83.857528,2241.871847,0.0],[83.893597,2243.652012,0.0],[83.929702,2245.305888,0.0],[83.965841,2246.835841,0.0],[84.002008,2248.244209,0.0],[84.038201,2249.533308,0.0],[84.074417,2250.705432,0.0],[84.110651,2251.76285,0.0],[84.146901,2252.707805,0.0],[84.183165,2253.542521,0.0],[84.219439,2254.269195,0.0],[84.25572,2254.890002,0.0],[84.292007,2255.407093,0.0],[84.328297,2255.822595,0.0],[84.364587,2256.138612,0.0],[84.400877,2256.357226,0.0],[84.437164,2256.480493,0.0],[84.473446,2256.510448,0.0],[84.509722,2256.449101,0.0],[84.545991,2256.298441,0.0],[84.582251,2256.060432,0.0],[84.618501,2255.737014,0.0],[84.65474,2255.330108,0.0],[84.690967,2254.841608,0.0],[84.727181,2254.273388,0.0],[84.763382,2253.627297,0.0],[84.79957,2252.905162,0.0],[84.835743,2252.10879,0.0],[84.871902,2251.239962,0.0],[84.908046,2250.300438,0.0],[84.944175,2249.291956,0.0],[84.980289,2248.216231,0.0],[85.016389,2247.074958,0.0],[85.052475,2245.869807,0.0],[85.088546,2244.602429,0.0],[85.124604,2243.274451,0.0],[85.16065,2241.887479,0.0],[85.196682,2240.443099,0.0],[85.232703,2238.942873,0.0],[85.268713,2237.388344,0.0],[85.304713,2235.781032,0.0],[85.340705,2234.122438,0.0],[85.376688,2232.41404,0.0],[85.412665,2230.657296,0.0],[85.448636,2228.853645,0.0],[85.484602,2227.004502,0.0],[85.520566,2225.111264,0.0],[85.556529,2223.175308,0.0],[85.592491,2221.19799,0.0],[85.628455,2219.180646,0.0],[85.664423,2217.124592,0.0],[85.700395,2215.031125,0.0],[85.736375,2212.901521,0.0],[85.772362,2210.737039,0.0],[85.808361,2208.538917,0.0],[85.844372,2206.308374,0.0],[85.880397,2204.04661,0.0],[85.916439,2201.754806,0.0],[85.952499,2199.434125,0.0],[85.98858,2197.085711,0.0],[86.024684,2194.71069,0.0],[86.060814,2192.310168,0.0],[86.09697,2189.885237,0.0],[86.133157,2187.436966,0.0],[86.169375,2184.96641,0.0],[86.205628,2182.474604,0.0],[86.241918,2179.962566,0.0],[86.278248,2177.431299,0.0],[86.314619,2174.881785,0.0],[86.351035,2172.314993,0.0],[86.387498,2169.731871,0.0],[86.42401,2167.133353,0.0],[86.460575,2164.520356,0.0],[86.497195,2161.89378,0.0],[86.533872,2159.25451,0.0],[86.570609,2156.603413,0.0],[86.607409,2153.941341,27.148188],[86.644412,2150.813909,100.694227],[86.682087,2146.436125,173.596502],[86.720998,2140.798418,245.436429],[86.761516,2133.905164,315.824356],[86.803853,2125.77388,384.401925],[86.848096,2116.433942,450.843954],[86.894237,2105.925236,514.859859],[86.942194,2094.296726,576.194656],[86.991835,2081.605001,634.629561],[87.042996,2067.912853,689.982198],[87.095495,2053.287933,742.106399],[87.149137,2037.801501,790.891607],[87.203731,2021.527285,836.261886],[87.259089,2004.540457,878.174538],[87.315031,1986.916716,916.618384],[87.371389,1968.73149,951.611722],[87.428008,1950.059229,942.663237],[87.484609,1931.676913,933.120362],[87.540861,1913.619417,924.001189],[87.596553,1895.8948,915.28014],[87.651559,1878.505333,906.937351],[87.705808,1861.449604,898.956741],[87.759264,1844.723868,891.324779],[87.811915,1828.322919,884.029673],[87.863765,1812.240659,877.060852],[87.914828,1796.470462,870.408616],[87.965122,1781.005417,864.063914],[88.014673,1765.838482,858.018187],[88.063505,1750.962588,852.263268],[88.111648,1736.370706,846.791314],[88.15913,1722.055889,841.594756],[88.205978,1708.011299,836.666264],[88.252223,1694.230229,831.998728],[88.297893,1680.706106,827.585236],[88.343014,1667.432505,823.419062],[88.387616,1654.403143,819.493656],[88.431724,1641.611889,815.802639],[88.475366,1629.052755,812.339789],[88.518565,1616.719902,809.099044],[88.561349,1604.607631,806.074489],[88.60374,1592.710385,803.260357],[88.645762,1581.022747,800.651023],[88.687439,1569.539432,798.241],[88.728793,1558.25529,796.024936],[88.769845,1547.165298,793.997609],[88.810617,1536.264561,792.153926],[88.851129,1525.548307,790.488919],[88.891401,1515.011884,788.997739],[88.931453,1504.650759,787.675659],[88.971302,1494.460514,786.518065],[89.010968,1484.43684,785.520458],[89.050467,1474.575542,784.678449],[89.089818,1464.872528,783.987753],[89.129037,1455.323813,783.444195],[89.168139,1445.925512,783.0437],[89.20714,1436.673841,782.782291],[89.246056,1427.56511,782.656091],[89.2849,1418.595727,782.661318],[89.323688,1409.76219,782.794282],[89.362432,1401.061087,783.051384],[89.401146,1392.489095,783.429111],[89.439843,1384.042977,783.924041],[89.478534,1375.719578,784.532831],[89.517233,1367.515825,785.252223],[89.55595,1359.428725,786.07904],[89.594696,1351.455363,787.010179],[89.633483,1343.5929,788.042617],[89.67232,1335.838569,789.173404],[89.711217,1328.189677,790.399663],[89.750185,1320.643601,791.718587],[89.789231,1313.197787,793.127439],[89.828366,1305.849746,794.623548],[89.867597,1298.597056,796.204311],[89.906933,1291.43736,797.867186],[89.946381,1284.368359,799.609696],[89.98595,1277.38782,801.429425],[90.025646,1270.493564,803.324016],[90.065476,1263.683474,805.291168],[90.105447,1256.955486,807.328641],[90.145566,1250.307593,809.434246],[90.185838,1243.73784,811.605852],[90.226269,1237.244327,813.841376],[90.266864,1230.8252,816.13879],[90.30763,1224.47866,818.496115],[90.34857,1218.202954,820.91142],[90.38969,1211.996374,823.382823],[90.430995,1205.857263,825.908487],[90.472488,1199.784006,828.486621],[90.514173,1193.77503,831.115479],[90.556055,1187.82881,833.793356],[90.598138,1181.943857,836.518592],[90.640423,1176.118726,839.289566],[90.682915,1170.352011,842.104697],[90.725617,1164.642345,844.962444],[90.768532,1158.988397,847.861303],[90.811662,1153.388874,850.799809],[90.855009,1147.842519,853.77653],[90.898577,1142.34811,856.790073],[90.942366,1136.904457,859.839077],[90.986379,1131.510406,862.922215],[91.030618,1126.164833,866.038194],[91.075085,1120.866648,869.185752],[91.11978,1115.614788,872.363658],[91.164706,1110.408225,875.570712],[91.209862,1105.245955,878.805742],[91.255252,1100.127006,882.067609],[91.300874,1095.050432,885.355197],[91.346731,1090.015315,888.667422],[91.392822,1085.020763,892.003223],[91.439149,1080.065909,895.361569],[91.485711,1075.149912,898.741451],[91.532509,1070.271954,902.141888],[91.579543,1065.431244,905.561921],[91.626813,1060.627009,909.000616],[91.67432,1055.858503,912.457061],[91.722062,1051.124999,915.930368],[91.770041,1046.425795,919.419669],[91.818254,1041.760205,922.92412],[91.866703,1037.127567,926.442895],[91.915386,1032.527237,929.97519],[91.964303,1027.958591,933.520222],[92.013454,1023.421025,937.077225],[92.062837,1018.91395,940.645454],[92.112451,1014.436797,944.22418],[92.162296,1009.989015,947.812695],[92.212371,1005.570067,951.410306],[92.262675,1001.179437,955.016338],[92.313207,996.81662,958.630134],[92.363965,992.481129,962.25105],[92.414948,988.172493,965.878462],[92.466155,983.890255,969.511758],[92.517584,979.633971,973.150342],[92.569235,975.403213,976.793635],[92.621105,971.197565,980.441069],[92.673194,967.016626,984.092093],[92.725499,962.860007,987.746166],[92.778019,958.72733,991.402764],[92.830753,954.618232,995.061374],[92.883698,950.532361,998.721497],[92.936854,946.469375,1002.382644],[92.990217,942.428945,1006.04434],[93.043787,938.410752,1009.706121],[93.097561,934.414489,1013.367535],[93.151538,930.439857,1017.028141],[93.205716,926.48657,1020.687509],[93.260093,922.554349,1024.345218],[93.314666,918.642927,1028.00086],[93.369435,914.752044,1031.654036],[93.424396,910.88145,1035.304355],[93.479548,907.030905,1038.951439],[93.534888,903.200177,1042.594916],[93.590415,899.389039,1046.234426],[93.646127,895.597277,1049.869616],[93.702021,891.824682,1053.500143],[93.758095,888.071053,1057.125671],[93.814347,884.336197,1060.745874],[93.870775,880.619927,1064.360432],[93.927376,876.922065,1067.969035],[93.984149,873.242438,1071.57138],[94.041091,869.580879,1075.16717],[94.0982,865.93723,1078.756117],[94.155473,862.311337,1082.33794],[94.212909,858.703053,1085.912363],[94.270505,855.112237,1089.47912],[94.328258,851.538753,1093.03795],[94.386167,847.982471,1096.588597],[94.444229,844.443266,1100.130813],[94.502442,840.921018,1103.664356],[94.560803,837.415614,1107.188989],[94.61931,833.926943,1110.704483],[94.677962,830.454901,1114.210612],[94.736754,826.999387,1117.707158],[94.795686,823.560306,1121.193906],[94.854754,820.137566,1124.670647],[94.913957,816.73108,1128.13718],[94.973292,813.340764,1131.593304],[95.032757,809.966541,1135.038827],[95.092349,806.608333,1138.47356],[95.152066,803.26607,1141.897319],[95.211906,799.939684,1145.309925],[95.271865,796.62911,1148.711202],[95.331943,793.334286,1152.10098],[95.392136,790.055156,1155.479093],[95.452443,786.791663,1158.845378],[95.51286,783.543757,1162.199677],[95.573386,780.311388,1165.541835],[95.634018,777.094511,1168.871703],[95.694754,773.893083,1172.189133],[95.755592,770.707062,1175.493982],[95.816528,767.536412,1178.786111],[95.877562,764.381097,1182.065383],[95.93869,761.241084,1185.331667],[95.99991,758.116342,1188.584832],[96.06122,755.006843,1191.824753],[96.122617,751.912561,1195.051306],[96.1841,748.833471,1198.264373],[96.245666,745.769553,1201.463835],[96.307313,742.720784,1204.64958],[96.369038,739.687149,1207.821495],[96.430839,736.668629,1210.979474],[96.492714,733.66521,1214.12341],[96.554661,730.67688,1217.253201],[96.616677,727.703626,1220.368747],[96.67876,724.74544,1223.469949],[96.740908,721.802312,1226.556713],[96.803119,718.874236,1229.628947],[96.865391,715.961207,1232.68656],[96.92772,713.06322,1235.729463],[96.990106,710.180273,1238.757572],[97.052546,707.312363,1241.770803],[97.115037,704.459491,1244.769074],[97.177578,701.621657,1247.752307],[97.240166,698.798862,1250.720425],[97.3028,695.991109,1253.673351],[97.365476,693.198403,1256.611014],[97.428194,690.420747,1259.533342],[97.49095,687.658148,1262.440266],[97.553744,684.910611,1265.331718],[97.616571,682.178144,1268.207634],[97.679432,679.460755,1271.067948],[97.742323,676.758453,1273.9126],[97.805242,674.071246,1276.741528],[97.868188,671.399146,1279.554675],[97.931157,668.742162,1282.351983],[97.994149,666.100305,1285.133396],[98.057162,663.473589,1287.898861],[98.120192,660.862025,1290.648325],[98.183239,658.265625,1293.381738],[98.2463,655.684404,1296.099049],[98.309373,653.118375,1298.800212],[98.372457,650.567551,1301.485178],[98.435548,648.031948,1304.153904],[98.498647,645.511581,1306.806346],[98.561749,643.006463,1309.442459],[98.624854,640.516612,1312.062205],[98.687959,638.042042,1314.665541],[98.751064,635.58277,1317.25243],[98.814165,633.138811,1319.822835],[98.87726,630.710183,1322.376718],[98.940349,628.296901,1324.914044],[99.003429,625.898982,1327.43478],[99.066498,623.516443,1329.938892],[99.129555,621.149301,1332.426349],[99.192597,618.797573,1334.89712],[99.255623,616.461275,1337.351175],[99.318631,614.140426,1339.788485],[99.38162,611.835042,1342.209024],[99.444586,609.54514,1344.612764],[99.50753,607.270738,1346.999679],[99.570448,605.011852,1349.369746],[99.633339,602.7685,1351.72294],[99.696202,600.540699,1354.059238],[99.759034,598.328465,1356.378619],[99.821834,596.131816,1358.681062],[99.884601,593.950768,1360.966546],[99.947332,591.785338,1363.235052],[100.010026,589.635543,1365.486563],[100.072681,587.501399,1367.72106],[100.135296,585.382922,1369.938527],[100.197869,583.280129,1372.138947],[100.260398,581.193035,1374.322307],[100.322881,579.121656,1376.488591],[100.385317,577.066007,1378.637786],[100.447705,575.026105,1380.769879],[100.510043,573.001964,1382.884859],[100.572329,570.993598,1384.982713],[100.634561,569.001024,1387.063432],[100.696739,567.024254,1389.127006],[100.75886,565.063304,1391.173425],[100.820923,563.118187,1393.202682],[100.882926,561.188917,1395.214767],[100.944868,559.275506,1397.209676],[101.006748,557.37797,1399.1874],[101.068564,555.496319,1401.147934],[101.130314,553.630566,1403.091274],[101.191996,551.780724,1405.017414],[101.253611,549.946805,1406.926351],[101.315155,548.128819,1408.818082],[101.376628,546.326779,1410.692604],[101.438028,544.540695,1412.549915],[101.499354,542.770577,1414.390014],[101.560604,541.016436,1416.212901],[101.621777,539.278281,1418.018574],[101.682871,537.556123,1419.807034],[101.743885,535.849969,1421.578283],[101.804818,534.159829,1423.332321],[101.865668,532.485711,1425.069151],[101.926435,530.827624,1426.788776],[101.987115,529.185574,1428.491198],[102.047709,527.559569,1430.176422],[102.108216,525.949615,1431.844451],[102.168632,524.35572,1433.495291],[102.228958,522.777889,1435.128946],[102.289192,521.216128,1436.745423],[102.349332,519.670442,1438.344727],[102.409378,518.140835,1439.926866],[102.469328,516.627314,1441.491847],[102.529181,515.12988,1443.039677],[102.588936,513.648538,1444.570366],[102.648591,512.183292,1446.083921],[102.708145,510.734143,1447.580352],[102.767597,509.301095,1449.059669],[102.826946,507.884149,1450.521882],[102.88619,506.483306,1451.967001],[102.945328,505.098569,1453.395038],[103.00436,503.729936,1454.806005],[103.063283,502.377409,1456.199912],[103.122097,501.040988,1457.576774],[103.180801,499.720671,1458.936602],[103.239393,498.416458,1460.27941],[103.297872,497.128348,1461.605212],[103.356237,495.856337,1462.914022],[103.414487,494.600424,1464.205855],[103.472621,493.360607,1465.480726],[103.530638,492.136881,1466.73865],[103.588537,490.929243,1467.979644],[103.646316,489.737689,1469.203723],[103.703974,488.562215,1470.410905],[103.761511,487.402814,1471.601206],[103.818925,486.259483,1472.774644],[103.876215,485.132215,1473.931238],[103.93338,484.021003,1475.071005],[103.990419,482.925841,1476.193965],[104.047332,481.846722,1477.300136],[104.104116,480.783638,1478.389538],[104.160771,479.736581,1479.462191],[104.217297,478.705542,1480.518115],[104.273691,477.690512,1481.557332],[104.329953,476.691482,1482.579862],[104.386082,475.708443,1483.585726],[104.442077,474.741383,1484.574948],[104.497937,473.790292,1485.547547],[104.553661,472.855159,1486.503549],[104.609249,471.935972,1487.442974],[104.664698,471.03272,1488.365847],[104.720008,470.145389,1489.272192],[104.775178,469.273967,1490.162032],[104.830208,468.41844,1491.035392],[104.885096,467.578795,1491.892297],[104.939841,466.755017,1492.732771],[104.994443,465.947092,1493.556841],[105.0489,465.155004,1494.364532],[105.103212,464.378738,1495.15587],[105.157378,463.618279,1495.930882],[105.211396,462.873609,1496.689594],[105.265267,462.144712,1497.432035],[105.318988,461.431571,1498.15823],[105.37256,460.734167,1498.868209],[105.425981,460.052484,1499.562],[105.479251,459.386502,1500.239631],[105.532368,458.736202,1500.90113],[105.585332,458.101565,1501.546528],[105.638143,457.482572,1502.175854],[105.690798,456.879202,1502.789137],[105.743297,456.291434,1503.386407],[105.795641,455.719248,1503.967696],[105.847826,455.162622,1504.533034],[105.899854,454.621534,1505.082453],[105.951723,454.095962,1505.615983],[106.003432,453.585883,1506.133656],[106.054981,453.091275,1506.635505],[106.106368,452.612113,1507.121562],[106.157593,452.148374,1507.591859],[106.208656,451.700034,1508.04643],[106.259555,451.267067,1508.485308],[106.31029,450.84945,1508.908527],[106.360859,450.447156,1509.31612],[106.411263,450.060159,1509.708122],[106.4615,449.688433,1510.084567],[106.51157,449.331953,1510.44549],[106.561472,448.990689,1510.790926],[106.611205,448.664616,1511.12091],[106.660769,448.353705,1511.435479],[106.710163,448.057928,1511.734668],[106.759386,447.777257,1512.018513],[106.808437,447.511662,1512.287051],[106.857316,447.261114,1512.540319],[106.906022,447.025584,1512.778354],[106.954554,446.805041,1513.001193],[107.002913,446.599455,1513.208874],[107.051096,446.408795,1513.401435],[107.099104,446.23303,1513.578914],[107.146935,446.072129,1513.74135],[107.194589,445.926059,1513.888781],[107.242066,445.794787,1514.021247],[107.289365,445.678283,1514.138786],[107.336485,445.576511,1514.241438],[107.383425,445.48944,1514.329244],[107.430186,445.417035,1514.402242],[107.476765,445.359262,1514.460474],[107.523163,445.316087,1514.503981],[107.56938,445.287476,1514.532802],[107.615413,445.273392,1514.54698],[107.661264,445.2738,1514.546555],[107.706931,445.288665,1514.531569],[107.752413,445.317951,1514.502064],[107.797711,445.361621,1514.458083],[107.842823,445.419637,1514.399667],[107.887749,445.491964,1514.32686],[107.932488,445.578564,1514.239703],[107.97704,445.679398,1514.138241],[108.021405,445.794429,1514.022516],[108.065581,445.923618,1513.892573],[108.109568,446.066926,1513.748455],[108.153366,446.224315,1513.590206],[108.196974,446.395744,1513.41787],[108.240391,446.581175,1513.231492],[108.283617,446.780566,1513.031117],[108.326652,446.993878,1512.81679],[108.369495,447.221071,1512.588556],[108.412145,447.462102,1512.346461],[108.454602,447.716931,1512.090549],[108.496865,447.985517,1511.820868],[108.538935,448.267816,1511.537463],[108.58081,448.563788,1511.24038],[108.622489,448.873389,1510.929667],[108.663973,449.196578,1510.605369],[108.705262,449.53331,1510.267535],[108.746353,449.883542,1509.91621],[108.787248,450.247232,1509.551444],[108.827945,450.624334,1509.173282],[108.868444,451.014805,1508.781774],[108.908745,451.418601,1508.376966],[108.948847,451.835675,1507.958908],[108.98875,452.265985,1507.527648],[109.028453,452.709483,1507.083234],[109.067955,453.166125,1506.625716],[109.107258,453.635865,1506.155142],[109.146359,454.118656,1505.671562],[109.185258,454.614452,1505.175024],[109.223956,455.123207,1504.66558],[109.262452,455.644874,1504.143278],[109.300745,456.179406,1503.608169],[109.338835,456.726754,1503.060303],[109.376721,457.286872,1502.499729],[109.414403,457.859712,1501.9265],[109.451881,458.445225,1501.340665],[109.489154,459.043363,1500.742276],[109.526223,459.654078,1500.131384],[109.563086,460.27732,1499.508039],[109.599743,460.91304,1498.872294],[109.636193,461.56119,1498.2242],[109.672438,462.221719,1497.563809],[109.708475,462.894577,1496.891173],[109.744305,463.579715,1496.206344],[109.779927,464.277083,1495.509374],[109.815342,464.986629,1494.800317],[109.850548,465.708303,1494.079224],[109.885545,466.442055,1493.346148],[109.920334,467.187832,1492.601143],[109.954913,467.945584,1491.844261],[109.989282,468.715259,1491.075557],[110.023442,469.496805,1490.295082],[110.057391,470.29017,1489.502892],[110.09113,471.095302,1488.69904],[110.124657,471.912149,1487.883579],[110.157974,472.740657,1487.056564],[110.191079,473.580775,1486.218048],[110.223972,474.432448,1485.368088],[110.256653,475.295625,1484.506736],[110.289122,476.170251,1483.634047],[110.321378,477.056272,1482.750077],[110.353421,477.953636,1481.85488],[110.385251,478.862288,1480.948511],[110.416868,479.782173,1480.031026],[110.448271,480.713238,1479.10248],[110.47946,481.655428,1478.162928],[110.510434,482.608689,1477.212426],[110.541194,483.572965,1476.251029],[110.57174,484.548201,1475.278794],[110.60207,485.534342,1474.295776],[110.632186,486.531334,1473.302032],[110.662086,487.539119,1472.297618],[110.69177,488.557643,1471.28259],[110.721238,489.58685,1470.257005],[110.75049,490.626683,1469.220918],[110.779526,491.677087,1468.174388],[110.808346,492.738004,1467.11747],[110.836949,493.80938,1466.050222],[110.865335,494.891156,1464.972701],[110.893503,495.983276,1463.884963],[110.921455,497.085684,1462.787066],[110.949189,498.198322,1461.679068],[110.976706,499.321132,1460.561026],[111.004004,500.454058,1459.432997],[111.031085,501.597043,1458.295039],[111.057947,502.750027,1457.14721],[111.084592,503.912954,1455.989568],[111.111017,505.085766,1454.82217],[111.137225,506.268404,1453.645075],[111.163213,507.460811,1452.458341],[111.188982,508.662928,1451.262026],[111.214533,509.874697,1450.056188],[111.239864,511.096059,1448.840886],[111.264976,512.326956,1447.616178],[111.289869,513.567329,1446.382123],[111.314542,514.817118,1445.13878],[111.338995,516.076266,1443.886206],[111.363229,517.344713,1442.624462],[111.387242,518.622399,1441.353605],[111.411036,519.909266,1440.073696],[111.43461,521.205254,1438.784792],[111.457964,522.510303,1437.486953],[111.481097,523.824354,1436.180238],[111.50401,525.147348,1434.864707],[111.526703,526.479223,1433.540418],[111.549175,527.819922,1432.207432],[111.571427,529.169383,1430.865807],[111.593458,530.527546,1429.515603],[111.615268,531.894352,1428.156879],[111.636858,533.269739,1426.789696],[111.658227,534.653649,1425.414112],[111.679375,536.04602,1424.030188],[111.700303,537.446791,1422.637984],[111.721009,538.855904,1421.237559],[111.741495,540.273295,1419.828972],[111.76176,541.698906,1418.412285],[111.781804,543.132675,1416.987557],[111.801626,544.574541,1415.554848],[111.821228,546.024444,1414.114218],[111.84061,547.482323,1412.665727],[111.85977,548.948116,1411.209435],[111.878709,550.421762,1409.745404],[111.897427,551.903201,1408.273692],[111.915924,553.39237,1406.79436],[111.934201,554.88921,1405.307468],[111.952257,556.393658,1403.813077],[111.970091,557.905653,1402.311247],[111.987705,559.425134,1400.802039],[112.005098,560.95204,1399.285512],[112.022271,562.486308,1397.761728],[112.039223,564.027877,1396.230747],[112.055954,565.576686,1394.692629],[112.072465,567.132674,1393.147435],[112.088755,568.695778,1391.595225],[112.104825,570.265936,1390.03606],[112.120674,571.843088,1388.470001],[112.136304,573.427171,1386.897108],[112.151713,575.018123,1385.317441],[112.166902,576.615884,1383.731062],[112.181871,578.22039,1382.138031],[112.19662,579.831581,1380.538408],[112.211149,581.449393,1378.932255],[112.225459,583.073766,1377.319631],[112.239549,584.704638,1375.700598],[112.253419,586.341946,1374.075217],[112.267071,587.985629,1372.443547],[112.280503,589.635624,1370.805649],[112.293716,591.291871,1369.161585],[112.30671,592.954306,1367.511415],[112.319485,594.622867,1365.855199],[112.332042,596.297494,1364.192998],[112.344381,597.978124,1362.524873],[112.356501,599.664694,1360.850885],[112.368403,601.357144,1359.171093],[112.380086,603.05541,1357.485559],[112.391553,604.759432,1355.794343],[112.402801,606.469146,1354.097507],[112.413832,608.184492,1352.395109],[112.424646,609.905407,1350.687212],[112.435243,611.631829,1348.973874],[112.445623,613.363697,1347.255158],[112.455786,615.100948,1345.531124],[112.465733,616.843521,1343.801831],[112.475463,618.591354,1342.06734],[112.484978,620.344384,1340.327712],[112.494277,622.102551,1338.583008],[112.50336,623.865792,1336.833286],[112.512228,625.634046,1335.078609],[112.520881,627.407251,1333.319036],[112.529319,629.185345,1331.554627],[112.537542,630.968266,1329.785442],[112.545551,632.755953,1328.011542],[112.553346,634.548345,1326.232987],[112.560927,636.345379,1324.449838],[112.568295,638.146994,1322.662153],[112.575449,639.953129,1320.869993],[112.582391,641.763723,1319.073418],[112.589119,643.578713,1317.272488],[112.595635,645.398039,1315.467263],[112.60194,647.221639,1313.657803],[112.608032,649.049451,1311.844167],[112.613913,650.881416,1310.026416],[112.619582,652.717471,1308.204608],[112.625041,654.557555,1306.378804],[112.630289,656.401608,1304.549063],[112.635326,658.249568,1302.715445],[112.640154,660.101375,1300.878009],[112.644772,661.956967,1299.036814],[112.649181,663.816284,1297.19192],[112.653381,665.679265,1295.343387],[112.657372,667.545849,1293.491273],[112.661156,669.415976,1291.635637],[112.664731,671.289585,1289.776539],[112.668099,673.166615,1287.914038],[112.671259,675.047007,1286.048193],[112.674213,676.930699,1284.179061],[112.67696,678.817632,1282.306704],[112.679502,680.707745,1280.431178],[112.681838,682.600979,1278.552543],[112.683968,684.497272,1276.670858],[112.685894,686.396566,1274.786181],[112.687615,688.298799,1272.89857],[112.689132,690.203914,1271.008083],[112.690446,692.111849,1269.11478],[112.691556,694.022545,1267.218718],[112.692463,695.935942,1265.319955],[112.693168,697.851981,1263.41855],[112.693671,699.770604,1261.51456],[112.693973,701.691749,1259.608044],[112.694074,703.615359,1257.699058],[112.693973,705.541373,1255.787662],[112.693673,707.469734,1253.873911],[112.693173,709.400381,1251.957865],[112.692474,711.333257,1250.03958],[112.691575,713.268303,1248.119113],[112.690479,715.205459,1246.196523],[112.689184,717.144668,1244.271866],[112.687692,719.085871,1242.345198],[112.686004,721.029009,1240.416578],[112.684118,722.974025,1238.486062],[112.682037,724.920861,1236.553706],[112.67976,726.869458,1234.619568],[112.677288,728.819758,1232.683704],[112.674622,730.771704,1230.74617],[112.671762,732.725238,1228.807023],[112.668708,734.680303,1226.866318],[112.665462,736.63684,1224.924113],[112.662023,738.594794,1222.980463],[112.658391,740.554106,1221.035423],[112.654569,742.514719,1219.089051],[112.650556,744.476577,1217.141401],[112.646352,746.439623,1215.192529],[112.641959,748.4038,1213.242491],[112.637376,750.369051,1211.291341],[112.632605,752.33532,1209.339136],[112.627646,754.302551,1207.38593],[112.622499,756.270687,1205.431778],[112.617164,758.239672,1203.476735],[112.611644,760.209451,1201.520856],[112.605938,762.179967,1199.564196],[112.600046,764.151165,1197.606809],[112.59397,766.122989,1195.648749],[112.587709,768.095384,1193.69007],[112.581265,770.068295,1191.730828],[112.574638,772.041665,1189.771075],[112.567828,774.015442,1187.810866],[112.560837,775.989568,1185.850255],[112.553665,777.963991,1183.889295],[112.546312,779.938655,1181.928039],[112.538779,781.913505,1179.966541],[112.531067,783.888487,1178.004855],[112.523176,785.863548,1176.043032],[112.515107,787.838633,1174.081127],[112.50686,789.813689,1172.119192],[112.498436,791.788661,1170.15728],[112.489837,793.763496,1168.195443],[112.481062,795.73814,1166.233734],[112.472111,797.712541,1164.272205],[112.462987,799.686645,1162.310908],[112.453689,801.660399,1160.349895],[112.444218,803.633751,1158.389218],[112.434574,805.606647,1156.428929],[112.424759,807.579036,1154.469079],[112.414773,809.550864,1152.50972],[112.404617,811.52208,1150.550903],[112.39429,813.492632,1148.592678],[112.383795,815.462468,1146.635098],[112.373132,817.431535,1144.678212],[112.362301,819.399783,1142.722072],[112.351303,821.36716,1140.766728],[112.340138,823.333615,1138.812231],[112.328808,825.299097,1136.85863],[112.317313,827.263555,1134.905975],[112.305654,829.226938,1132.954317],[112.293832,831.189196,1131.003706],[112.281847,833.150278,1129.05419],[112.269699,835.110134,1127.10582],[112.257391,837.068714,1125.158644],[112.244921,839.025968,1123.212712],[112.232292,840.981846,1121.268073],[112.219503,842.9363,1119.324775],[112.206556,844.889279,1117.382867],[112.193451,846.840734,1115.442398],[112.18019,848.790617,1113.503416],[112.166772,850.738878,1111.565969],[112.153198,852.685469,1109.630105],[112.139469,854.630341,1107.695871],[112.125587,856.573446,1105.763317],[112.111551,858.514736,1103.832488],[112.097362,860.454164,1101.903432],[112.083022,862.39168,1099.976197],[112.068531,864.327238,1098.050829],[112.053889,866.260791,1096.127375],[112.039098,868.192291,1094.205882],[112.024157,870.12169,1092.286397],[112.009069,872.048943,1090.368964],[111.993834,873.974002,1088.453632],[111.978452,875.896822,1086.540445],[111.962924,877.817355,1084.62945],[111.947252,879.735556,1082.720691],[111.931435,881.651379,1080.814215],[111.915475,883.564778,1078.910066],[111.899372,885.475708,1077.00829],[111.883127,887.384123,1075.108931],[111.866741,889.289978,1073.212035],[111.850215,891.193229,1071.317645],[111.83355,893.09383,1069.425807],[111.816746,894.991736,1067.536563],[111.799804,896.886905,1065.649959],[111.782725,898.77929,1063.766037],[111.76551,900.668849,1061.884842],[111.748159,902.555538,1060.006417],[111.730674,904.439313,1058.130806],[111.713055,906.320131,1056.25805],[111.695302,908.197948,1054.388194],[111.677418,910.072721,1052.521279],[111.659402,911.944409,1050.657348],[111.641256,913.812967,1048.796444],[111.62298,915.678355,1046.938609],[111.604574,917.540529,1045.083884],[111.586041,919.399448,1043.232312],[111.567381,921.255069,1041.383933],[111.548594,923.107352,1039.53879],[111.529681,924.956255,1037.696922],[111.510643,926.801737,1035.858372],[111.491482,928.643756,1034.02318],[111.472197,930.482273,1032.191387],[111.452791,932.317246,1030.363033],[111.433262,934.148636,1028.538158],[111.413613,935.976402,1026.716802],[111.393845,937.800503,1024.899004],[111.373957,939.620902,1023.084806],[111.353951,941.437557,1021.274245],[111.333828,943.25043,1019.467362],[111.313589,945.059482,1017.664195],[111.293234,946.864673,1015.864782],[111.272764,948.665966,1014.069163],[111.25218,950.463321,1012.277376],[111.231484,952.2567,1010.48946],[111.210675,954.046066,1008.705451],[111.189755,955.83138,1006.925388],[111.168725,957.612606,1005.149309],[111.147585,959.389704,1003.377251],[111.126336,961.16264,1001.609251],[111.104979,962.931374,999.845346],[111.083516,964.695872,998.085573],[111.061946,966.456095,996.329969],[111.040271,968.212009,994.578569],[111.018492,969.963576,992.83141],[110.996609,971.710761,991.088529],[110.974624,973.453528,989.34996],[110.952537,975.191842,987.615739],[110.930348,976.925667,985.885903],[110.90806,978.654969,984.160485],[110.885673,980.379713,982.43952],[110.863187,982.099864,980.723045],[110.840604,983.815388,979.011092],[110.817924,985.52625,977.303696],[110.795149,987.232417,975.600892],[110.772279,988.933855,973.902713],[110.749315,990.63053,972.209194],[110.726257,992.32241,970.520366],[110.703108,994.009461,968.836264],[110.679867,995.691651,967.156921],[110.656536,997.368946,965.48237],[110.633116,999.041315,963.812642],[110.609607,1000.708725,962.147772],[110.58601,1002.371145,960.48779],[110.562326,1004.028542,958.832729],[110.538556,1005.680886,957.18262],[110.514701,1007.328144,955.537495],[110.490761,1008.970286,953.897386],[110.466739,1010.607282,952.262324],[110.442633,1012.239099,950.632339],[110.418447,1013.865709,949.007462],[110.394179,1015.487081,947.387723],[110.369832,1017.103185,945.773154],[110.345406,1018.713992,944.163784],[110.320901,1020.319471,942.559642],[110.29632,1021.919594,940.960759],[110.271662,1023.514331,939.367164],[110.246929,1025.103654,937.778886],[110.222121,1026.687535,936.195954],[110.19724,1028.265944,934.618396],[110.172286,1029.838854,933.046242],[110.147259,1031.406237,931.47952],[110.122162,1032.968066,929.918257],[110.096995,1034.524312,928.362482],[110.071759,1036.074948,926.812222],[110.046454,1037.619948,925.267505],[110.021082,1039.159285,923.728358],[109.995643,1040.692932,922.194807],[109.970139,1042.220863,920.666881],[109.94457,1043.743052,919.144605],[109.918937,1045.259473,917.628005],[109.89324,1046.7701,916.117109],[109.867482,1048.274908,914.611941],[109.841662,1049.773872,913.112527],[109.815782,1051.266967,911.618893],[109.789843,1052.754168,910.131065],[109.763845,1054.23545,908.649066],[109.737789,1055.71079,907.172923],[109.711676,1057.180163,905.702659],[109.685507,1058.643545,904.238299],[109.659283,1060.100914,902.779867],[109.633005,1061.552244,901.327387],[109.606673,1062.997515,899.880883],[109.580289,1064.436701,898.440378],[109.553854,1065.869782,897.005896],[109.527367,1067.296733,895.577459],[109.500831,1068.717534,894.15509],[109.474246,1070.132162,892.738813],[109.447613,1071.540595,891.328648],[109.420932,1072.942812,889.924619],[109.394205,1074.338792,888.526748],[109.367432,1075.728512,887.135056],[109.340615,1077.111954,885.749564],[109.313754,1078.489095,884.370294],[109.286851,1079.859915,882.997267],[109.259905,1081.224395,881.630504],[109.232918,1082.582514,880.270025],[109.20589,1083.934253,878.915851],[109.178824,1085.279592,877.568002],[109.151718,1086.618511,876.226498],[109.124575,1087.950992,874.891359],[109.097395,1089.277016,873.562603],[109.070179,1090.596565,872.240251],[109.042928,1091.909619,870.924321],[109.015643,1093.216161,869.614833],[108.988324,1094.516173,868.311804],[108.960973,1095.809638,867.015254],[108.933589,1097.096537,865.7252],[108.906175,1098.376853,864.44166],[108.878731,1099.65057,863.164653],[108.851258,1100.91767,861.894195],[108.823757,1102.178137,860.630303],[108.796228,1103.431955,859.372996],[108.768672,1104.679108,858.12229],[108.74109,1105.919579,856.8782],[108.713484,1107.153354,855.640745],[108.685853,1108.380416,854.40994],[108.6582,1109.60075,853.1858],[108.630523,1110.814341,851.968342],[108.602825,1112.021176,850.757581],[108.575107,1113.221238,849.553533],[108.547368,1114.414514,848.356212],[108.51961,1115.600989,847.165634],[108.491834,1116.78065,845.981812],[108.464041,1117.953483,844.804762],[108.436231,1119.119475,843.634498],[108.408405,1120.278611,842.471033],[108.380564,1121.430881,841.314381],[108.352709,1122.576269,840.164556],[108.324841,1123.714765,839.021571],[108.29696,1124.846356,837.88544],[108.269067,1125.971029,836.756174],[108.241164,1127.088772,835.633788],[108.21325,1128.199575,834.518293],[108.185327,1129.303425,833.409701],[108.157396,1130.400311,832.308024],[108.129457,1131.490223,831.213275],[108.101511,1132.573149,830.125464],[108.073559,1133.649079,829.044604],[108.045602,1134.718003,827.970705],[108.017641,1135.779909,826.903778],[107.989675,1136.83479,825.843834],[107.961707,1137.882634,824.790883],[107.933737,1138.923432,823.744936],[107.905766,1139.957175,822.706003],[107.877794,1140.983854,821.674093],[107.849822,1142.00346,820.649216],[107.821851,1143.015985,819.631382],[107.793882,1144.021419,818.6206],[107.765916,1145.019756,817.616878],[107.737954,1146.010986,816.620225],[107.709995,1146.995102,815.630651],[107.682041,1147.972096,814.648163],[107.654094,1148.941962,813.672769],[107.626152,1149.904692,812.704478],[107.598218,1150.860279,811.743297],[107.570292,1151.808716,810.789233],[107.542375,1152.749997,809.842294],[107.514467,1153.684116,808.902487],[107.48657,1154.611066,807.969818],[107.458683,1155.530842,807.044295],[107.430809,1156.443438,806.125924],[107.402947,1157.348848,805.21471],[107.375098,1158.247068,804.310661],[107.347263,1159.138092,803.413781],[107.319443,1160.021916,802.524076],[107.291639,1160.898534,801.641552],[107.263851,1161.767943,800.766214],[107.23608,1162.630138,799.898067],[107.208327,1163.485115,799.037115],[107.180592,1164.332871,798.183363],[107.152877,1165.173402,797.336816],[107.125181,1166.006705,796.497477],[107.097506,1166.832775,795.665351],[107.069852,1167.651612,794.840441],[107.042221,1168.46321,794.02275],[107.014612,1169.267569,793.212282],[106.987027,1170.064686,792.409041],[106.959466,1170.854558,791.613028],[106.93193,1171.637184,790.824247],[106.904419,1172.412562,790.0427],[106.876935,1173.180691,789.26839],[106.849478,1173.941568,788.501318],[106.822049,1174.695193,787.741486],[106.794648,1175.441565,786.988896],[106.767276,1176.180683,786.24355],[106.739935,1176.912547,785.505449],[106.712623,1177.637156,784.774593],[106.685343,1178.35451,784.050984],[106.658095,1179.064609,783.334623],[106.630879,1179.767454,782.625509],[106.603696,1180.463044,781.923643],[106.576547,1181.151381,781.229026],[106.549433,1181.832465,780.541657],[106.522354,1182.506298,779.861535],[106.495311,1183.17288,779.188661],[106.468305,1183.832213,778.523033],[106.441336,1184.484298,777.864651],[106.414404,1185.129137,777.213513],[106.387511,1185.766733,776.569618],[106.360658,1186.397087,775.932966],[106.333844,1187.020202,775.303553],[106.30707,1187.63608,774.681378],[106.280338,1188.244725,774.06644],[106.253647,1188.846138,773.458735],[106.226999,1189.440323,772.858262],[106.200394,1190.027284,772.265018],[106.173832,1190.607024,771.678999],[106.147315,1191.179546,771.100203],[106.120842,1191.744854,770.528627],[106.094415,1192.302953,769.964267],[106.068035,1192.853846,769.40712],[106.041701,1193.397539,768.857182],[106.015414,1193.934035,768.314449],[105.989175,1194.46334,767.778916],[105.962985,1194.985457,767.25058],[105.936844,1195.500394,766.729436],[105.910752,1196.008154,766.21548],[105.884711,1196.508743,765.708705],[105.858721,1197.002168,765.209108],[105.832783,1197.488433,764.716683],[105.806897,1197.967545,764.231424],[105.781063,1198.43951,763.753327],[105.755283,1198.904335,763.282384],[105.729556,1199.362025,762.818591],[105.703884,1199.812589,762.361941],[105.678267,1200.256031,761.912427],[105.652706,1200.692361,761.470044],[105.627201,1201.121584,761.034784],[105.601752,1201.543709,760.606641],[105.576361,1201.958743,760.185607],[105.551028,1202.366694,759.771676],[105.525753,1202.767569,759.364839],[105.500537,1203.161377,758.96509],[105.47538,1203.548126,758.572421],[105.450284,1203.927824,758.186823],[105.425248,1204.300481,757.808289],[105.400273,1204.666104,757.43681],[105.375359,1205.024704,757.072378],[105.350508,1205.376288,756.714985],[105.32572,1205.720866,756.364621],[105.300995,1206.058448,756.021278],[105.276333,1206.389044,755.684946],[105.251736,1206.712662,755.355616],[105.227204,1207.029313,755.033279],[105.202737,1207.339007,754.717925],[105.178335,1207.641755,754.409545],[105.154,1207.937566,754.108127],[105.129732,1208.226452,753.813664],[105.105531,1208.508422,753.526143],[105.081398,1208.783488,753.245555],[105.057333,1209.051662,752.971888],[105.033337,1209.312953,752.705133],[105.00941,1209.567374,752.445279],[104.985553,1209.814935,752.192313],[104.961766,1210.05565,751.946225],[104.93805,1210.289528,751.707004],[104.914405,1210.516584,751.474638],[104.890832,1210.736827,751.249116],[104.86733,1210.950272,751.030424],[104.843902,1211.156929,750.818552],[104.820546,1211.356813,750.613488],[104.797264,1211.549934,750.415218],[104.774055,1211.736308,750.22373],[104.750922,1211.915945,750.039013],[104.727863,1212.08886,749.861052],[104.704879,1212.255066,749.689835],[104.681971,1212.414576,749.525349],[104.659139,1212.567404,749.367581],[104.636383,1212.713564,749.216517],[104.613705,1212.853069,749.072143],[104.591104,1212.985934,748.934447],[104.568581,1213.112172,748.803414],[104.546136,1213.231798,748.67903],[104.52377,1213.344827,748.561281],[104.501483,1213.451273,748.450152],[104.479276,1213.55115,748.34563],[104.457148,1213.644474,748.2477],[104.435101,1213.73126,748.156347],[104.413135,1213.811522,748.071556],[104.391249,1213.885276,747.993313],[104.369445,1213.952538,747.921601],[104.347723,1214.013322,747.856407],[104.326084,1214.067646,747.797713],[104.304527,1214.115523,747.745506],[104.283053,1214.156971,747.699769],[104.261662,1214.192005,747.660486],[104.240355,1214.220642,747.627641],[104.219133,1214.242898,747.601219],[104.197995,1214.258789,747.581204],[104.176942,1214.268331,747.567577],[104.155974,1214.271543,747.560325],[104.135091,1214.26844,747.559428],[104.114295,1214.259039,747.564872],[104.093585,1214.243358,747.576639],[104.072962,1214.221413,747.594712],[104.052425,1214.193222,747.619074],[104.031976,1214.158803,747.649707],[104.011615,1214.118173,747.686595],[103.991341,1214.071349,747.729719],[103.971156,1214.01835,747.779063],[103.95106,1213.959193,747.834608],[103.931052,1213.893897,747.896336],[103.911134,1213.822479,747.96423],[103.891306,1213.744958,748.038271],[103.871567,1213.661352,748.118441],[103.851919,1213.57168,748.204722],[103.832361,1213.47596,748.297096],[103.812894,1213.374211,748.395542],[103.793518,1213.266453,748.500044],[103.774234,1213.152703,748.610582],[103.755041,1213.032981,748.727137],[103.73594,1212.907306,748.84969],[103.716932,1212.775697,748.978221],[103.698016,1212.638174,749.112713],[103.679193,1212.494757,749.253144],[103.660463,1212.345464,749.399496],[103.641827,1212.190316,749.551749],[103.623284,1212.029332,749.709883],[103.604835,1211.862532,749.873879],[103.58648,1211.689937,750.043716],[103.56822,1211.511566,750.219375],[103.550055,1211.327439,750.400834],[103.531984,1211.137578,750.588075],[103.514009,1210.942002,750.781076],[103.496129,1210.740732,750.979817],[103.478345,1210.533788,751.184277],[103.460656,1210.321192,751.394436],[103.443064,1210.102963,751.610274],[103.425569,1209.879124,751.831768],[103.408169,1209.649694,752.058898],[103.390867,1209.414695,752.291643],[103.373662,1209.174149,752.529982],[103.356554,1208.928076,752.773894],[103.339544,1208.676498,753.023356],[103.322631,1208.419437,753.278348],[103.305816,1208.156913,753.538848],[103.2891,1207.888949,753.804835],[103.272482,1207.615566,754.076286],[103.255962,1207.336786,754.35318],[103.239541,1207.052631,754.635494],[103.223219,1206.763123,754.923207],[103.206996,1206.468284,755.216297],[103.190872,1206.168136,755.514742],[103.174848,1205.862702,755.818518],[103.158923,1205.552003,756.127604],[103.143098,1205.236063,756.441977],[103.127373,1204.914903,756.761615],[103.111749,1204.588546,757.086495],[103.096225,1204.257016,757.416594],[103.080801,1203.920334,757.75189],[103.065478,1203.578523,758.092359],[103.050255,1203.231607,758.437979],[103.035134,1202.879608,758.788726],[103.020113,1202.522549,759.144578],[103.005194,1202.160454,759.505511],[102.990377,1201.793345,759.871502],[102.97566,1201.421246,760.242527],[102.961046,1201.04418,760.618563],[102.946533,1200.662171,760.999587],[102.932123,1200.275241,761.385575],[102.917814,1199.883415,761.776503],[102.903607,1199.486717,762.172347],[102.889503,1199.085169,762.573084],[102.875501,1198.678795,762.97869],[102.861602,1198.26762,763.389141],[102.847805,1197.851667,763.804413],[102.834112,1197.430961,764.224482],[102.82052,1197.005524,764.649323],[102.807032,1196.575382,765.078912],[102.793647,1196.140558,765.513226],[102.780365,1195.701076,765.952239],[102.767187,1195.256961,766.395927],[102.754111,1194.808237,766.844267],[102.74114,1194.354929,767.297232],[102.728271,1193.89706,767.754799],[102.715506,1193.434656,768.216944],[102.702845,1192.967741,768.68364],[102.690288,1192.496339,769.154864],[102.677834,1192.020475,769.630591],[102.665484,1191.540174,770.110795],[102.653238,1191.05546,770.595452],[102.641096,1190.566359,771.084536],[102.629058,1190.072895,771.578024],[102.617124,1189.575093,772.075889],[102.605295,1189.072978,772.578106],[102.593569,1188.566575,773.08465],[102.581948,1188.055909,773.595496],[102.570431,1187.541005,774.110619],[102.559018,1187.021889,774.629993],[102.54771,1186.498585,775.153593],[102.536506,1185.971119,775.681392],[102.525406,1185.439517,776.213367],[102.514411,1184.903802,776.749491],[102.503521,1184.364001,777.289738],[102.492734,1183.82014,777.834083],[102.482053,1183.272243,778.3825],[102.471476,1182.720336,778.934963],[102.461003,1182.164445,779.491447],[102.450635,1181.604595,780.051926],[102.440371,1181.040812,780.616374],[102.430212,1180.473121,781.184765],[102.420158,1179.901549,781.757072],[102.410208,1179.32612,782.333271],[102.400363,1178.746861,782.913335],[102.390622,1178.163798,783.497237],[102.380986,1177.576956,784.084953],[102.371454,1176.986361,784.676455],[102.362026,1176.392038,785.271718],[102.352703,1175.794015,785.870715],[102.343485,1175.192317,786.47342],[102.334371,1174.586969,787.079807],[102.325361,1173.977999,787.68985],[102.316456,1173.365431,788.303522],[102.307655,1172.749292,788.920796],[102.298958,1172.129608,789.541647],[102.290366,1171.506405,790.166048],[102.281877,1170.87971,790.793973],[102.273493,1170.249548,791.425395],[102.265213,1169.615946,792.060288],[102.257037,1168.978929,792.698624],[102.248965,1168.338525,793.340379],[102.240997,1167.694759,793.985524],[102.233133,1167.047657,794.634034],[102.225373,1166.397247,795.285882],[102.217716,1165.743553,795.941041],[102.210163,1165.086603,796.599484],[102.202714,1164.426423,797.261186],[102.195368,1163.763039,797.926118],[102.188125,1163.096478,798.594256],[102.180986,1162.426766,799.265571],[102.173951,1161.753929,799.940037],[102.167018,1161.077994,800.617628],[102.160189,1160.398988,801.298316],[102.153463,1159.716936,801.982075],[102.146839,1159.031865,802.668878],[102.140319,1158.343802,803.358699],[102.133901,1157.652773,804.051509],[102.127586,1156.958804,804.747284],[102.121373,1156.261923,805.445995],[102.115263,1155.562155,806.147617],[102.109255,1154.859528,806.852121],[102.10335,1154.154067,807.559482],[102.097546,1153.445799,808.269672],[102.091845,1152.734751,808.982665],[102.086245,1152.020949,809.698433],[102.080747,1151.30442,810.416951],[102.075351,1150.585191,811.13819],[102.070056,1149.863287,811.862124],[102.064863,1149.138735,812.588727],[102.05977,1148.411563,813.317971],[102.054779,1147.681796,814.049829],[102.049889,1146.94946,814.784275],[102.0451,1146.214584,815.521282],[102.040412,1145.477192,816.260823],[102.035824,1144.737313,817.00287],[102.031336,1143.994971,817.747398],[102.026949,1143.250194,818.494378],[102.022661,1142.503008,819.243785],[102.018474,1141.75344,819.995592],[102.014387,1141.001517,820.749771],[102.010399,1140.247264,821.506296],[102.00651,1139.490708,822.26514],[102.002721,1138.731876,823.026276],[101.999031,1137.970794,823.789678],[101.99544,1137.207489,824.555318],[101.991948,1136.441987,825.32317],[101.988555,1135.674315,826.093206],[101.98526,1134.904498,826.865401],[101.982063,1134.132564,827.639728],[101.978964,1133.358539,828.416159],[101.975964,1132.582449,829.194667],[101.973061,1131.804321,829.975227],[101.970255,1131.024181,830.757812],[101.967547,1130.242055,831.542394],[101.964936,1129.45797,832.328948],[101.962422,1128.671952,833.117446],[101.960005,1127.884027,833.907862],[101.957685,1127.094221,834.700169],[101.955461,1126.302562,835.494341],[101.953333,1125.509075,836.290351],[101.951301,1124.713786,837.088173],[101.949365,1123.916721,837.887779],[101.947524,1123.117907,838.689144],[101.945779,1122.31737,839.492241],[101.944129,1121.515136,840.297044],[101.942574,1120.711231,841.103525],[101.941114,1119.905681,841.91166],[101.939748,1119.098513,842.72142],[101.938477,1118.289752,843.532781],[101.937299,1117.479424,844.345715],[101.936216,1116.667555,845.160197],[101.935226,1115.854171,845.976199],[101.934329,1115.039299,846.793697],[101.933526,1114.222964,847.612663],[101.932815,1113.405192,848.433071],[101.932197,1112.586008,849.254895],[101.931672,1111.765439,850.07811],[101.931239,1110.94351,850.902688],[101.930898,1110.120248,851.728605],[101.930648,1109.295677,852.555833],[101.93049,1108.469824,853.384347],[101.930424,1107.642714,854.214122],[101.930448,1106.814373,855.04513],[101.930563,1105.984826,855.877346],[101.930769,1105.154099,856.710745],[101.931065,1104.322217,857.5453],[101.931451,1103.489207,858.380986],[101.931926,1102.655092,859.217776],[101.932491,1101.8199,860.055646],[101.933146,1100.983654,860.89457],[101.933889,1100.146381,861.734521],[101.934721,1099.308106,862.575475],[101.935641,1098.468853,863.417406],[101.93665,1097.628649,864.260288],[101.937746,1096.787518,865.104096],[101.93893,1095.945486,865.948804],[101.940202,1095.102577,866.794388],[101.94156,1094.258816,867.640821],[101.943006,1093.414229,868.488079],[101.944538,1092.568841,869.336136],[101.946156,1091.722676,870.184967],[101.94786,1090.875759,871.034547],[101.949649,1090.028115,871.884851],[101.951524,1089.17977,872.735854],[101.953485,1088.330746,873.58753],[101.95553,1087.481071,874.439856],[101.957659,1086.630766,875.292805],[101.959873,1085.779859,876.146354],[101.962171,1084.928372,877.000476],[101.964552,1084.076331,877.855149],[101.967017,1083.22376,878.710346],[101.969565,1082.370683,879.566043],[101.972196,1081.517125,880.422216],[101.974909,1080.66311,881.27884],[101.977704,1079.808662,882.135891],[101.980581,1078.953805,882.993343],[101.98354,1078.098564,883.851174],[101.98658,1077.242963,884.709358],[101.989701,1076.387024,885.567871],[101.992903,1075.530774,886.426689],[101.996185,1074.674235,887.285788],[101.999546,1073.817431,888.145144],[102.002988,1072.960386,889.004733],[102.006509,1072.103125,889.86453],[102.010109,1071.245669,890.724512],[102.013788,1070.388044,891.584654],[102.017546,1069.530273,892.444934],[102.021381,1068.672379,893.305328],[102.025294,1067.814386,894.165811],[102.029285,1066.956317,895.02636],[102.033353,1066.098195,895.886951],[102.037498,1065.240044,896.747562],[102.041719,1064.381887,897.608168],[102.046017,1063.523747,898.468747],[102.05039,1062.665648,899.329274],[102.054839,1061.807611,900.189727],[102.059363,1060.949661,901.050082],[102.063962,1060.09182,901.910317],[102.068636,1059.234111,902.770408],[102.073384,1058.376557,903.630333],[102.078205,1057.51918,904.490068],[102.083101,1056.662004,905.34959],[102.088069,1055.80505,906.208877],[102.09311,1054.948341,907.067906],[102.098224,1054.091901,907.926655],[102.10341,1053.23575,908.7851],[102.108668,1052.379912,909.64322],[102.113997,1051.524408,910.500992],[102.119398,1050.669262,911.358393],[102.124869,1049.814494,912.215402],[102.130411,1048.960128,913.071995],[102.136023,1048.106185,913.928151],[102.141705,1047.252686,914.783848],[102.147456,1046.399655,915.639064],[102.153276,1045.547112,916.493776],[102.159165,1044.695079,917.347964],[102.165122,1043.843579,918.201604],[102.171148,1042.992632,919.054676],[102.177241,1042.14226,919.907157],[102.183401,1041.292485,920.759027],[102.189629,1040.443327,921.610263],[102.195923,1039.594809,922.460845],[102.202283,1038.746951,923.31075],[102.208709,1037.899774,924.159959],[102.215201,1037.0533,925.008448],[102.221758,1036.207549,925.856198],[102.22838,1035.362543,926.703187],[102.235066,1034.518302,927.549394],[102.241816,1033.674847,928.394798],[102.24863,1032.832199,929.239379],[102.255508,1031.990378,930.083116],[102.262448,1031.149405,930.925989],[102.269451,1030.3093,931.767975],[102.276517,1029.470084,932.609056],[102.283644,1028.631777,933.44921],[102.290833,1027.794399,934.288418],[102.298083,1026.957971,935.126659],[102.305394,1026.122512,935.963913],[102.312766,1025.288042,936.800159],[102.320197,1024.454582,937.635379],[102.327689,1023.622151,938.469551],[102.335239,1022.790769,939.302656],[102.342849,1021.960456,940.134675],[102.350517,1021.131231,940.965587],[102.358244,1020.303113,941.795373],[102.366028,1019.476123,942.624013],[102.37387,1018.650279,943.451488],[102.381769,1017.825601,944.277779],[102.389725,1017.002108,945.102867],[102.397737,1016.179819,945.926731],[102.405805,1015.358753,946.749354],[102.413929,1014.538929,947.570716],[102.422108,1013.720366,948.390798],[102.430342,1012.903083,949.209581],[102.438631,1012.087098,950.027047],[102.446973,1011.27243,950.843177],[102.45537,1010.459097,951.657952],[102.463819,1009.647119,952.471353],[102.472322,1008.836513,953.283364],[102.480877,1008.027297,954.093964],[102.489485,1007.21949,954.903136],[102.498144,1006.41311,955.710862],[102.506855,1005.608175,956.517123],[102.515618,1004.804702,957.321902],[102.52443,1004.00271,958.125181],[102.533294,1003.202217,958.926942],[102.542207,1002.40324,959.727167],[102.551169,1001.605796,960.525839],[102.560181,1000.809903,961.32294],[102.569242,1000.015579,962.118453],[102.578351,999.222841,962.91236],[102.587509,998.431706,963.704644],[102.596713,997.642191,964.495288],[102.605966,996.854313,965.284275],[102.615265,996.06809,966.071588],[102.624611,995.283538,966.85721],[102.634002,994.500673,967.641124],[102.64344,993.719514,968.423314],[102.652923,992.940075,969.203762],[102.662451,992.162374,969.982453],[102.672024,991.386428,970.75937],[102.681641,990.612251,971.534496],[102.691301,989.839862,972.307816],[102.701005,989.069276,973.079313],[102.710753,988.300508,973.848971],[102.720543,987.533575,974.616774],[102.730375,986.768494,975.382706],[102.740249,986.005279,976.146752],[102.750165,985.243946,976.908896],[102.760122,984.484511,977.669121],[102.77012,983.726989,978.427414],[102.780158,982.971397,979.183758],[102.790236,982.217749,979.938138],[102.800354,981.46606,980.690538],[102.810511,980.716346,981.440944],[102.820707,979.968621,982.189341],[102.830941,979.222901,982.935714],[102.841213,978.479201,983.680047],[102.851524,977.737534,984.422326],[102.861871,976.997917,985.162537],[102.872256,976.260364,985.900665],[102.882677,975.524888,986.636695],[102.893134,974.791505,987.370614],[102.903627,974.060228,988.102406],[102.914155,973.331073,988.832057],[102.924719,972.604052,989.559555],[102.935317,971.879181,990.284884],[102.945949,971.156473,991.00803],[102.956615,970.435941,991.728981],[102.967315,969.717601,992.447722],[102.978048,969.001464,993.164239],[102.988813,968.287545,993.87852],[102.999611,967.575858,994.59055],[103.010441,966.866415,995.300317],[103.021303,966.15923,996.007807],[103.032195,965.454316,996.713007],[103.043119,964.751687,997.415905],[103.054073,964.051354,998.116487],[103.065057,963.353331,998.81474],[103.076071,962.657631,999.510652],[103.087114,961.964267,1000.204209],[103.098186,961.273251,1000.895401],[103.109286,960.584595,1001.584214],[103.120415,959.898312,1002.270635],[103.131572,959.214415,1002.954653],[103.142756,958.532915,1003.636256],[103.153966,957.853824,1004.315431],[103.165204,957.177155,1004.992166],[103.176468,956.50292,1005.666451],[103.187758,955.83113,1006.338272],[103.199073,955.161797,1007.007618],[103.210414,954.494933,1007.674479],[103.221779,953.830549,1008.338841],[103.233169,953.168656,1009.000695],[103.244582,952.509267,1009.660028],[103.25602,951.852392,1010.31683],[103.26748,951.198042,1010.97109],[103.278964,950.546229,1011.622796],[103.29047,949.896963,1012.271938],[103.301998,949.250255,1012.918505],[103.313548,948.606116,1013.562486],[103.32512,947.964557,1014.203871],[103.336712,947.325588,1014.84265],[103.348325,946.68922,1015.478811],[103.359959,946.055462,1016.112346],[103.371612,945.424326,1016.743243],[103.383285,944.795821,1017.371492],[103.394978,944.169958,1017.997084],[103.406689,943.546747,1018.620009],[103.418418,942.926196,1019.240256],[103.430166,942.308317,1019.857817],[103.441931,941.693119,1020.472682],[103.453714,941.080611,1021.084841],[103.465514,940.470803,1021.694285],[103.47733,939.863704,1022.301004],[103.489163,939.259324,1022.90499],[103.501011,938.657671,1023.506234],[103.512875,938.058755,1024.104726],[103.524755,937.462585,1024.700457],[103.536649,936.86917,1025.293419],[103.548557,936.278518,1025.883603],[103.56048,935.690639,1026.471001],[103.572416,935.10554,1027.055604],[103.584366,934.523231,1027.637403],[103.596329,933.943719,1028.216391],[103.608305,933.367014,1028.792559],[103.620292,932.793123,1029.365899],[103.632292,932.222054,1029.936404],[103.644304,931.653815,1030.504064],[103.656326,931.088415,1031.068873],[103.66836,930.525861,1031.630823],[103.680404,929.966161,1032.189906],[103.692458,929.409322,1032.746114],[103.704522,928.855353,1033.299441],[103.716596,928.304259,1033.849879],[103.728679,927.75605,1034.39742],[103.74077,927.210732,1034.942059],[103.75287,926.668312,1035.483786],[103.764978,926.128797,1036.022597],[103.777094,925.592194,1036.558484],[103.789217,925.05851,1037.091439],[103.801347,924.527752,1037.621458],[103.813484,923.999927,1038.148532],[103.825628,923.47504,1038.672657],[103.837777,922.953099,1039.193824],[103.849932,922.43411,1039.712029],[103.862092,921.918079,1040.227265],[103.874258,921.405012,1040.739525],[103.886428,920.894916,1041.248805],[103.898602,920.387796,1041.755098],[103.91078,919.883658,1042.258398],[103.922962,919.382508,1042.7587],[103.935147,918.884352,1043.255999],[103.947336,918.389195,1043.750288],[103.959526,917.897043,1044.241562],[103.971719,917.407901,1044.729817],[103.983915,916.921775,1045.215047],[103.996111,916.438669,1045.697246],[104.008309,915.95859,1046.176411],[104.020508,915.481541,1046.652536],[104.032708,915.007528,1047.125616],[104.044908,914.536556,1047.595646],[104.057108,914.068629,1048.062623],[104.069307,913.603752,1048.526541],[104.081506,913.14193,1048.987396],[104.093704,912.683166,1049.445185],[104.105901,912.227466,1049.899901],[104.118096,911.774834,1050.351542],[104.130289,911.325274,1050.800104],[104.142479,910.878789,1051.245582],[104.154668,910.435385,1051.687973],[104.166853,909.995064,1052.127273],[104.179035,909.557831,1052.563478],[104.191213,909.123689,1052.996584],[104.203388,908.692642,1053.42659],[104.215558,908.264693,1053.85349],[104.227724,907.839847,1054.277281],[104.239885,907.418105,1054.697961],[104.252041,906.999472,1055.115527],[104.264192,906.58395,1055.529974],[104.276336,906.171543,1055.941301],[104.288475,905.762254,1056.349505],[104.300607,905.356085,1056.754583],[104.312733,904.953039,1057.156532],[104.324852,904.553119,1057.55535],[104.336963,904.156327,1057.951034],[104.349067,903.762667,1058.343582],[104.361163,903.37214,1058.732992],[104.37325,902.984748,1059.119261],[104.38533,902.600495,1059.502388],[104.3974,902.219381,1059.88237],[104.409462,901.84141,1060.259206],[104.421514,901.466583,1060.632893],[104.433556,901.094901,1061.003431],[104.445588,900.726368,1061.370816],[104.45761,900.360983,1061.735049],[104.469622,899.99875,1062.096127],[104.481622,899.639669,1062.454049],[104.493612,899.283742,1062.808814],[104.50559,898.93097,1063.160421],[104.517556,898.581355,1063.508868],[104.529511,898.234897,1063.854154],[104.541453,897.891598,1064.196279],[104.553382,897.551459,1064.535242],[104.565299,897.21448,1064.871041],[104.577202,896.880663,1065.203677],[104.589092,896.550007,1065.533149],[104.600968,896.222514,1065.859456],[104.61283,895.898184,1066.182598],[104.624678,895.577018,1066.502575],[104.636512,895.259016,1066.819386],[104.64833,894.944178,1067.133031],[104.660134,894.632504,1067.44351],[104.671922,894.323995,1067.750823],[104.683695,894.018651,1068.054971],[104.695451,893.716471,1068.355954],[104.707191,893.417455,1068.653771],[104.718915,893.121604,1068.948423],[104.730623,892.828916,1069.239911],[104.742313,892.539391,1069.528236],[104.753986,892.253029,1069.813397],[104.765641,891.969829,1070.095396],[104.777279,891.689791,1070.374233],[104.788898,891.412914,1070.649909],[104.8005,891.139197,1070.922426],[104.812082,890.868638,1071.191784],[104.823646,890.601238,1071.457984],[104.835191,890.336995,1071.721028],[104.846716,890.075907,1071.980917],[104.858222,889.817974,1072.237652],[104.869708,889.563194,1072.491235],[104.881174,889.311566,1072.741667],[104.892619,889.063088,1072.98895],[104.904044,888.817759,1073.233085],[104.915448,888.575577,1073.474075],[104.926831,888.33654,1073.711922],[104.938193,888.100647,1073.946626],[104.949533,887.867895,1074.178191],[104.960851,887.638283,1074.406618],[104.972147,887.411808,1074.631909],[104.983421,887.188469,1074.854067],[104.994672,886.968263,1075.073095],[105.005901,886.751187,1075.288993],[105.017106,886.537241,1075.501766],[105.028288,886.32642,1075.711416],[105.039447,886.118722,1075.917944],[105.050582,885.914146,1076.121355],[105.061692,885.712687,1076.32165],[105.072779,885.514344,1076.518833],[105.083841,885.319114,1076.712907],[105.094879,885.126993,1076.903874],[105.105892,884.937979,1077.091738],[105.116879,884.752068,1077.276502],[105.127841,884.569257,1077.458169],[105.138778,884.389544,1077.636742],[105.149689,884.212925,1077.812226],[105.160574,884.039396,1077.984623],[105.171432,883.868953,1078.153936],[105.182264,883.701595,1078.320171],[105.19307,883.537316,1078.48333],[105.203849,883.376113,1078.643417],[105.2146,883.217983,1078.800436],[105.225324,883.062922,1078.95439],[105.236021,882.910925,1079.105285],[105.24669,882.761988,1079.253123],[105.257331,882.616109,1079.39791],[105.267944,882.473282,1079.539649],[105.278528,882.333503,1079.678344],[105.289084,882.196768,1079.814001],[105.299611,882.063073,1079.946623],[105.310109,881.932414,1080.076214],[105.320578,881.804785,1080.20278],[105.331018,881.680183,1080.326325],[105.341428,881.558602,1080.446854],[105.351808,881.440038,1080.564371],[105.362159,881.324486,1080.678882],[105.372479,881.211942,1080.790391],[105.382769,881.102401,1080.898903],[105.393028,880.995857,1081.004424],[105.403256,880.892305,1081.106958],[105.413454,880.791741,1081.20651],[105.42362,880.694159,1081.303086],[105.433756,880.599554,1081.396692],[105.443859,880.507921,1081.487332],[105.453931,880.419254,1081.575012],[105.463971,880.333548,1081.659737],[105.473979,880.250798,1081.741513],[105.483955,880.170997,1081.820347],[105.493899,880.09414,1081.896242],[105.503809,880.020222,1081.969206],[105.513688,879.949237,1082.039243],[105.523533,879.881178,1082.106361],[105.533345,879.816041,1082.170564],[105.543124,879.753819,1082.231859],[105.552869,879.694505,1082.290253],[105.562581,879.638095,1082.34575],[105.572259,879.584581,1082.398357],[105.581902,879.533958,1082.448082],[105.591512,879.486219,1082.494929],[105.601088,879.441359,1082.538905],[105.610629,879.399369,1082.580017],[105.620135,879.360245,1082.618271],[105.629607,879.32398,1082.653674],[105.639044,879.290566,1082.686233],[105.648446,879.259998,1082.715954],[105.657812,879.232269,1082.742843],[105.667143,879.207372,1082.766908],[105.676438,879.185299,1082.788156],[105.685698,879.166045,1082.806593],[105.694922,879.149603,1082.822227],[105.70411,879.135964,1082.835064],[105.713262,879.125123,1082.845112],[105.722377,879.117072,1082.852378],[105.731456,879.111804,1082.856868],[105.740498,879.109312,1082.858591],[105.749504,879.109588,1082.857553],[105.758473,879.112626,1082.853763],[105.767404,879.118417,1082.847226],[105.776299,879.126955,1082.837951],[105.785156,879.138231,1082.825946],[105.793976,879.152239,1082.811218],[105.802758,879.16897,1082.793774],[105.811502,879.188418,1082.773622],[105.820209,879.210574,1082.75077],[105.828878,879.23543,1082.725227],[105.837508,879.262979,1082.696999],[105.846101,879.293212,1082.666094],[105.854654,879.326123,1082.632521],[105.86317,879.361703,1082.596287],[105.871647,879.399943,1082.557401],[105.880085,879.440836,1082.515871],[105.888484,879.484374,1082.471705],[105.896844,879.530549,1082.42491],[105.905166,879.579351,1082.375496],[105.913448,879.630774,1082.323471],[105.92169,879.684808,1082.268842],[105.929893,879.741446,1082.211619],[105.938057,879.800678,1082.15181],[105.946181,879.862497,1082.089423],[105.954265,879.926894,1082.024467],[105.96231,879.993859,1081.95695],[105.970314,880.063386,1081.886881],[105.978278,880.135464,1081.814269],[105.986202,880.210086,1081.739123],[105.994085,880.287242,1081.66145],[106.001929,880.366924,1081.581261],[106.009731,880.449123,1081.498564],[106.017493,880.533829,1081.413367],[106.025215,880.621035,1081.32568],[106.032895,880.710731,1081.235512],[106.040535,880.802907,1081.142872],[106.048133,880.897556,1081.047768],[106.055691,880.994667,1080.950211],[106.063207,881.094232,1080.850208],[106.070682,881.196241,1080.74777],[106.078115,881.300686,1080.642906],[106.085507,881.407556,1080.535624],[106.092858,881.516843,1080.425935],[106.100167,881.628538,1080.313847],[106.107434,881.74263,1080.19937],[106.114659,881.85911,1080.082513],[106.121842,881.977969,1079.963287],[106.128984,882.099198,1079.8417],[106.136083,882.222786,1079.717761],[106.14314,882.348725,1079.591481],[106.150155,882.477004,1079.46287],[106.157128,882.607613,1079.331936],[106.164058,882.740544,1079.19869],[106.170946,882.875786,1079.063141],[106.177792,883.01333,1078.925299],[106.184594,883.153166,1078.785175],[106.191354,883.295283,1078.642777],[106.198072,883.439672,1078.498115],[106.204746,883.586324,1078.3512],[106.211378,883.735227,1078.202042],[106.217967,883.886372,1078.05065],[106.224513,884.03975,1077.897035],[106.231016,884.195349,1077.741207],[106.237475,884.35316,1077.583175],[106.243892,884.513172,1077.42295],[106.250265,884.675376,1077.260542],[106.256595,884.839762,1077.095961],[106.262882,885.006318,1076.929217],[106.269125,885.175035,1076.760322],[106.275325,885.345902,1076.589284],[106.281482,885.51891,1076.416114],[106.287595,885.694047,1076.240823],[106.293664,885.871303,1076.063421],[106.29969,886.050669,1075.883918],[106.305672,886.232133,1075.702325],[106.31161,886.415684,1075.518652],[106.317504,886.601313,1075.33291],[106.323355,886.789009,1075.145109],[106.329162,886.978762,1074.95526],[106.334925,887.17056,1074.763374],[106.340644,887.364393,1074.56946],[106.346319,887.56025,1074.37353],[106.35195,887.758121,1074.175594],[106.357536,887.957995,1073.975663],[106.363079,888.159862,1073.773748],[106.368578,888.363709,1073.569859],[106.374033,888.569528,1073.364007],[106.379443,888.777306,1073.156203],[106.384809,888.987034,1072.946457],[106.390131,889.1987,1072.734781],[106.395409,889.412293,1072.521185],[106.400643,889.627802,1072.305681],[106.405832,889.845217,1072.088278],[106.410977,890.064526,1071.868989],[106.416077,890.285719,1071.647823],[106.421134,890.508785,1071.424793],[106.426145,890.733712,1071.199908],[106.431113,890.960489,1070.97318],[106.436036,891.189106,1070.74462],[106.440914,891.419551,1070.514239],[106.445748,891.651814,1070.282048],[106.450538,891.885882,1070.048058],[106.455283,892.121745,1069.81228],[106.459984,892.359393,1069.574725],[106.46464,892.598813,1069.335405],[106.469251,892.839994,1069.09433],[106.473819,893.082925,1068.851512],[106.478341,893.327595,1068.606962],[106.482819,893.573993,1068.360691],[106.487253,893.822108,1068.11271],[106.491642,894.071927,1067.863031],[106.495987,894.323441,1067.611665],[106.500287,894.576636,1067.358623],[106.504542,894.831503,1067.103916],[106.508753,895.08803,1066.847556],[106.512919,895.346205,1066.589554],[106.517041,895.606018,1066.329921],[106.521119,895.867456,1066.068669],[106.525152,896.130508,1065.805809],[106.52914,896.395163,1065.541353],[106.533084,896.661409,1065.275311],[106.536984,896.929235,1065.007695],[106.540839,897.19863,1064.738517],[106.544649,897.469582,1064.467788],[106.548415,897.742079,1064.19552],[106.552137,898.016111,1063.921723],[106.555814,898.291664,1063.646409],[106.559447,898.568729,1063.369591],[106.563036,898.847293,1063.091278],[106.56658,899.127346,1062.811484],[106.57008,899.408874,1062.530218],[106.573536,899.691867,1062.247493],[106.576947,899.976314,1061.963321],[106.580314,900.262202,1061.677712],[106.583637,900.54952,1061.390679],[106.586915,900.838257,1061.102232],[106.59015,901.128401,1060.812384],[106.59334,901.41994,1060.521146],[106.596486,901.712862,1060.228529],[106.599588,902.007157,1059.934545],[106.602646,902.302811,1059.639206],[106.60566,902.599815,1059.342523],[106.60863,902.898156,1059.044508],[106.611556,903.197822,1058.745172],[106.614438,903.498802,1058.444527],[106.617277,903.801084,1058.142584],[106.620071,904.104657,1057.839356],[106.622822,904.409508,1057.534853],[106.625528,904.715627,1057.229088],[106.628191,905.023001,1056.922072],[106.630811,905.331619,1056.613816],[106.633387,905.641469,1056.304332],[106.635919,905.95254,1055.993633],[106.638407,906.264819,1055.681728],[106.640852,906.578295,1055.368631],[106.643254,906.892957,1055.054352],[106.645612,907.208792,1054.738904],[106.647927,907.52579,1054.422298],[106.650199,907.843937,1054.104545],[106.652427,908.163224,1053.785657],[106.654612,908.483637,1053.465646],[106.656754,908.805166,1053.144523],[106.658853,909.127798,1052.822301],[106.660909,909.451522,1052.49899],[106.662922,909.776326,1052.174602],[106.664892,910.102199,1051.84915],[106.666819,910.429128,1051.522644],[106.668703,910.757103,1051.195096],[106.670545,911.086111,1050.866517],[106.672344,911.416141,1050.53692],[106.6741,911.747181,1050.206316],[106.675814,912.07922,1049.874717],[106.677485,912.412245,1049.542134],[106.679114,912.746246,1049.208578],[106.6807,913.08121,1048.874062],[106.682244,913.417125,1048.538597],[106.683746,913.753981,1048.202194],[106.685206,914.091766,1047.864865],[106.686624,914.430467,1047.526623],[106.687999,914.770074,1047.187477],[106.689333,915.110575,1046.84744],[106.690625,915.451957,1046.506523],[106.691875,915.79421,1046.164738],[106.693083,916.137322,1045.822097],[106.69425,916.481281,1045.478611],[106.695375,916.826076,1045.134291],[106.696459,917.171694,1044.789149],[106.697501,917.518126,1044.443196],[106.698502,917.865358,1044.096444],[106.699461,918.21338,1043.748905],[106.70038,918.562179,1043.40059],[106.701257,918.911745,1043.05151],[106.702094,919.262066,1042.701677],[106.702889,919.61313,1042.351103],[106.703644,919.964926,1041.999798],[106.704358,920.317442,1041.647774],[106.705031,920.670667,1041.295043],[106.705664,921.02459,1040.941616],[106.706256,921.379198,1040.587504],[106.706808,921.734481,1040.232719],[106.707319,922.090426,1039.877273],[106.707791,922.447024,1039.521175],[106.708222,922.804262,1039.164439],[106.708613,923.162128,1038.807075],[106.708964,923.520612,1038.449094],[106.709276,923.879702,1038.090508],[106.709547,924.239387,1037.731329],[106.709779,924.599655,1037.371566],[106.709971,924.960495,1037.011233],[106.710124,925.321896,1036.650339],[106.710238,925.683846,1036.288896],[106.710312,926.046335,1035.926916],[106.710348,926.40935,1035.564409],[106.710344,926.772881,1035.201387],[106.710301,927.136916,1034.837861],[106.710219,927.501445,1034.473842],[106.710099,927.866456,1034.109342],[106.70994,928.231937,1033.74437],[106.709742,928.597878,1033.37894],[106.709506,928.964268,1033.01306],[106.709231,929.331095,1032.646744],[106.708919,929.698348,1032.280001],[106.708568,930.066016,1031.912843],[106.708179,930.434089,1031.54528],[106.707753,930.802554,1031.177325],[106.707288,931.171401,1030.808987],[106.706786,931.54062,1030.440278],[106.706246,931.910198,1030.071209],[106.705669,932.280125,1029.70179],[106.705055,932.650391,1029.332033],[106.704403,933.020983,1028.961948],[106.703714,933.391891,1028.591546],[106.702988,933.763105,1028.220839],[106.702226,934.134613,1027.849836],[106.701426,934.506405,1027.478549],[106.70059,934.878469,1027.106989],[106.699717,935.250795,1026.735166],[106.698808,935.623372,1026.363092],[106.697863,935.99619,1025.990776],[106.696881,936.369236,1025.618229],[106.695864,936.742502,1025.245463],[106.69481,937.115976,1024.872487],[106.693721,937.489647,1024.499313],[106.692596,937.863505,1024.125951],[106.691435,938.237539,1023.752412],[106.690239,938.611738,1023.378706],[106.689008,938.986093,1023.004844],[106.687741,939.360591,1022.630836],[106.686439,939.735224,1022.256692],[106.685103,940.109979,1021.882424]],"off":[103.480769,103.184684,102.888735,102.592925,102.297254,102.001724,101.706337,101.411092,101.115993,100.821039,100.526232,100.231574,99.937065,99.642708,99.348503,99.054451,98.760555,98.466815,98.173233,97.879809,97.586546,97.293445,97.000506,96.707733,96.415125,96.122684,95.830412,95.53831,95.24638,94.954623,94.663039,94.371632,94.080402,93.789351,93.498479,93.207789,92.917282,92.62696,92.336825,92.046876,91.757116,91.467547,91.178171,90.888988,90.6,90.311208,90.022615,89.734222,89.44603,89.158041,88.870257,88.582678,88.295308,88.008147,87.721197,87.434459,87.147935,86.861627,86.575537,86.289666,86.004015,85.718587,85.433383,85.148406,84.863655,84.579134,84.294843,84.010785,83.726962,83.443374,83.160024,82.876913,82.594044,82.311418,82.029037,81.746902,81.464903,81.182933,80.900991,80.61908,80.337201,80.055356,79.773548,79.491778,79.210048,78.928358,78.646712,78.365112,78.08356,77.802057,77.520604,77.239203,76.957858,76.676571,76.395342,76.114172,75.833064,75.552023,75.271048,74.99014,74.709302,74.428537,74.147846,73.867232,73.586696,73.306239,73.025864,72.745575,72.465372,72.185257,71.905232,71.625298,71.34546,71.065719,70.786076,70.506533,70.227092,69.947757,69.668529,69.38941,69.110401,68.831505,68.552725,68.274064,67.995522,67.7171,67.438801,67.160631,66.882589,66.604677,66.326896,66.04925,65.771743,65.494375,65.217149,64.940064,64.663125,64.386336,64.109698,63.833212,63.556879,63.280704,63.00469,62.728838,62.453149,62.177625,61.90227,61.627088,61.352079,61.077245,60.802588,60.528111,60.253819,59.979712,59.705792,59.43206,59.15852,58.885176,58.61203,58.339083,58.066336,57.793793,57.521459,57.249334,56.97742,56.705718,56.434233,56.162969,55.891927,55.621108,55.350513,55.080147,54.810015,54.540117,54.270455,54.00103,53.731846,53.462909,53.194218,52.925777,52.657585,52.389647,52.121968,51.854549,51.587392,51.320497,51.05387,50.787515,50.521433,50.255625,49.990093,49.724842,49.459876,49.195196,48.930805,48.666702,48.402893,48.139383,47.876173,47.613264,47.350657,47.088358,46.826372,46.564699,46.303341,46.042299,45.781578,45.521184,45.261117,45.001379,44.741971,44.482898,44.224166,43.965775,43.707727,43.450022,43.192667,42.935667,42.679023,42.422735,42.166806,41.91124,41.656044,41.401218,41.146763,40.892681,40.638976,40.385656,40.132721,39.880171,39.628009,39.37624,39.124869,38.873898,38.623328,38.37316,38.123399,37.874052,37.62512,37.376604,37.128504,36.880828,36.63358,36.386763,36.140376,35.894421,35.648905,35.403833,35.159206,34.915025,34.671293,34.428013,34.185194,33.942835,33.700939,33.459505,33.218541,32.978052,32.73804,32.498506,32.259451,32.02088,31.782802,31.545216,31.308123,31.071526,30.83543,30.599841,30.364761,30.130191,29.896132,29.662591,29.429574,29.197081,28.965115,28.733676,28.502772,28.272407,28.042585,27.813305,27.584569,27.356383,27.128755,26.901686,26.675175,26.449226,26.223843,25.999035,25.774803,25.551146,25.328067,25.105573,24.88367,24.662359,24.441642,24.22152,24.001999,23.783087,23.564784,23.347093,23.130013,22.913553,22.697718,22.482511,22.267932,22.053982,21.84067,21.628001,21.415976,21.204598,20.993868,20.783791,20.574376,20.365624,20.157536,19.950113,19.743363,19.537292,19.331902,19.127195,18.92317,18.719836,18.5172,18.315263,18.114026,17.913491,17.713665,17.514555,17.316163,17.11849,16.921536,16.72531,16.52982,16.335065,16.141048,15.94777,15.755238,15.56346,15.372437,15.18217,14.992661,14.803917,14.615946,14.428749,14.242328,14.056683,13.871822,13.687754,13.504479,13.321999,13.140314,12.959434,12.779365,12.600109,12.421667,12.24404,12.067236,11.891264,11.716124,11.541818,11.368347,11.195718,11.023941,10.853016,10.682945,10.513729,10.345375,10.177892,10.011282,9.845546,9.680684,9.516705,9.353617,9.191423,9.030122,8.869715,8.710212,8.551621,8.393943,8.23718,8.081331,7.926406,7.772414,7.619356,7.467232,7.316044,7.1658,7.01651,6.868174,6.720794,6.574371,6.428913,6.284429,6.140921,5.998389,5.856835,5.716268,5.576696,5.438121,5.300543,5.163964,5.028505,4.894286,4.761307,4.629571,4.499078,4.369838,4.241858,4.115142,3.989689,3.865501,3.742588,3.620957,3.500611,3.38155,3.263776,3.147298,3.032125,2.918259,2.8057,2.69445,2.584518,2.475913,2.368637,2.26269,2.158074,2.054799,1.952873,1.852299,1.753076,1.655206,1.5587,1.463565,1.369805,1.277419,1.186408,1.096783,1.008553,0.92172,0.836284,0.752246,0.669574,0.588235,0.508229,0.429558,0.352222,0.27623,0.201593,0.128311,0.05634,0]}</script><script src="assets/reader.js"></script></body></html>

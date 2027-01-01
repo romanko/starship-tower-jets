@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="author" content="Team Korolev"><title>MAS v3.7 · Mechazilla Air-jet System</title><link rel="stylesheet" href="assets/publication.css"></head><body><header><div><a href="#s01" class="wordmark"><b>MAS</b><span>v3.7</span></a><a href="https://romanko.github.io/" class="team">Team Korolev</a><nav class="language"><a href="Brief-uk.html">UK</a><b aria-current="page">EN</b></nav></div></header><div class="layout one"><main><div class="links"><div><strong>System layout</strong><a href="Model-en.html">3D model</a><a href="nozzle-axes.csv">40 axes · CSV</a><a href="MAS.glb">GLB</a><a href="Stand-en.html">Clearance · 60 ms</a></div></div><div class="links"><div><strong>Engineering report</strong><a href="en.html">HTML</a><a href="Project-en.pdf">PDF</a><a href="Project-en.docx" download>Word</a></div><div><strong>Engineering brief</strong><a href="Brief-en.pdf">PDF</a><a href="Brief-en.docx" download>Word</a></div></div><section class="chapter" id="s01">
+<h1>Mechazilla Air-jet System</h1>
+<p class="intro">MAS v3.7   /   Starship catch clearance   /   Proposal for SpaceX</p>
+<p class="p">We propose using short air pulses from the catch arms to keep Starship’s heat shield clear of the tower beams. Each arm carries two 21 m manifolds. Tower cameras track the gap. A controller uses engine commands to select jets on the closing side. The ship’s catch points land on the rails.</p>
+<figure><div class="plot"><a href="Model-en.html"><img alt="View from below. Orange marks the manifolds. Cyan lines show nozzle axes." src="assets/system-en.svg" width="1000" height="384"></a></div><figcaption>View from below. Orange marks the manifolds. Cyan lines show nozzle axes.</figcaption></figure>
+<h3 class="h">Same gust, two approaches</h3>
+<p class="p">A 7 m/s gust lasts 0.65 s. Flight control remains active on both approaches. At 0.900 s the hull touches the beam with the jets off. With the jets on, clearance at that instant is 78.95 mm. Minimum clearance occurs earlier, at 0.528 s, and measures 58.36 mm.</p>
+<p class="caption">Table 1. Simulation results for the 60 ms flow averaging window</p>
+<div class="table-wrap" tabindex="0"><table class="numeric"><colgroup><col style="width:62.353%"><col style="width:18.824%"><col style="width:18.824%"></colgroup>
+<thead>
+<tr>
+<th scope="col">Model v3.6 · 60 ms</th>
+<th scope="col">Jets off</th>
+<th scope="col">Jets on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Early hull contacts · primary set</th>
+<td>202</td>
+<td>51</td>
+</tr>
+<tr>
+<th scope="row">Early hull contacts · holdout set</th>
+<td>99</td>
+<td>12</td>
+</tr>
+<tr>
+<th scope="row">Rail travel exceeded · primary set</th>
+<td>152</td>
+<td>173</td>
+</tr>
+<tr>
+<th scope="row">Settled captures · primary set</th>
+<td>662</td>
+<td>780</td>
+</tr>
+</tbody></table></div>
+<p class="caption">1,080 simulated pairs per set. Early hull contacts are counted through 1.10 s.</p>
+<h3 class="h">Proposed first test</h3>
+<p class="p">Fire two adjacent jets separately and together at a curved, tiled panel. Measure force and map pressure across joints. Full-array model peaks are 47.88 kN lateral force and 7.56 kPa local pressure. The four manifolds, nozzles and shutters total 9.17 t before supply hardware, mounts and shielding.</p>
+<p class="caption">Team Korolev   /   Independent concept study   ·   Model v3.6</p>
+</section><div class="back"><a href="#s01">↑ Back to top</a><a href="https://romanko.github.io/">Team Korolev  ↗</a></div></main></div><script src="assets/reader.js"></script></body></html>
