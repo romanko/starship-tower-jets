@@ -9,6 +9,9 @@ header,nav,footer,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}he
 h1{font-size:clamp(22px,3vw,36px);letter-spacing:-.04em;margin:0}b,a{color:#006e79}
 button,a{font:600 14px system-ui;cursor:pointer}button{border:1px solid #1232;border-radius:8px;padding:9px 13px;background:#fff9;color:inherit}button:hover{border-color:#006e79}
 button[aria-pressed=true]{background:#006975;color:white}a{padding:7px 0;text-underline-offset:4px}
+header nav :is(#en,#uk){color:#515960;border-color:#747d863d}
+header nav :is(#en,#uk)[aria-pressed=true]{color:#222a32;background:#d7dce1;border-color:#a3acb5}
+header nav :is(#en,#uk):is(:hover,:focus-visible){border-color:#66717d}
 nav{gap:5px}footer nav{gap:18px}section{margin:14px 0;border-radius:12px;overflow:hidden;box-shadow:0 6px 26px #102e4324;background:#102e43}
 video,canvas{display:block;width:100%;aspect-ratio:16/9}#panel{color:white;padding:8px 12px;font-variant-numeric:tabular-nums}#panel button{color:#102e43;background:white}input{flex:1;min-width:60px;accent-color:#52dac6}
 [hidden]{display:none!important}small{font-size:14px}#chapters{margin-bottom:10px}#chapters button{font-size:13px}
@@ -27,7 +30,7 @@ section{position:relative}
 <div class="row" id="panel"><button id="play">▶</button><input type="range" id="seek" min="0" max="45" step=".01"><output id="time"></output><button id="full">⛶</button></div></div></section>
 <div class="row" id="chapters"></div>
 <footer><small id="note"></small><nav>
-<a id="pdf" href="Starship-Tower-Jets-EN.pdf">PDF</a><a href="sweep.csv" download>CSV</a><a id="save" download>MP4 ↓</a>
+<a target="_blank" rel="noopener" id="pdf" href="Starship-Tower-Jets-EN.pdf">PDF</a><a href="sweep.csv" download>CSV</a><a id="save" download>MP4 ↓</a>
 <a href="https://github.com/romanko/starship-tower-jets">GitHub ↗</a></nav></footer>
 <p role="status" id="status"></p></main>
-<script src="three.js"></script><script type="module" src="player.js"></script></html>
+<script src="language.js"></script><script src="three.js"></script><script type="module" src="player.js?v=lang1"></script></html>

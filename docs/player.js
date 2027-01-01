@@ -74,6 +74,7 @@ function language(next){
  if(model)draw()
  labels()
 }
-$('uk').onclick=()=>language(true)
-$('en').onclick=()=>language(false)
+if(portalLanguage.preferred()==='uk')language(true)
+$('uk').onclick=()=>{portalLanguage.remember('uk');language(true)}
+$('en').onclick=()=>{portalLanguage.remember('en');language(false)}
 labels()
